@@ -119,8 +119,8 @@ const itemVariants = {
 
 export default function ContentSection() {
   return (
-    <section className="py-20 px-4 md:px-8">
-      <div className="max-w-7xl mx-auto">
+    <section className="py-16 sm:py-20 px-4 sm:px-6 md:px-8">
+      <div className="max-w-7xl mx-auto w-full overflow-hidden">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -167,12 +167,12 @@ export default function ContentSection() {
             </motion.div>
 
             {/* Horizontal scrollable forum cards */}
-            <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-2 -mx-1 px-1">
+            <div className="flex gap-3 sm:gap-4 overflow-x-auto scrollbar-hide pb-2 -mx-1 px-1">
               {forumTopics.map((topic) => (
                 <motion.div
                   key={topic.id}
                   variants={itemVariants}
-                  className="glass rounded-2xl p-5 min-w-[280px] max-w-[320px] flex-shrink-0 cursor-pointer group hover:bg-white/[0.06] transition-all duration-300"
+                  className="glass rounded-2xl p-4 sm:p-5 min-w-[240px] sm:min-w-[280px] max-w-[320px] flex-shrink-0 cursor-pointer group hover:bg-white/[0.06] transition-all duration-300"
                 >
                   <div className="flex items-center gap-2 mb-3">
                     <Badge

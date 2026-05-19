@@ -1,4 +1,109 @@
 ---
+Task ID: 4-5
+Agent: full-stack-developer
+Task: Build AI Chatbot Widget and Creative Splash Screen
+
+Work Log:
+- Created `/home/z/my-project/mini-services/chat-service/package.json` with dependencies (express, socket.io, z-ai-web-dev-sdk, typescript)
+- Created `/home/z/my-project/mini-services/chat-service/index.ts` — Socket.io + Express mini-service on port 3003
+  - Initializes `z-ai-web-dev-sdk` via `ZAI.create()` on startup
+  - System prompt configured for UltraPixel AI (e-commerce assistant, Portuguese EU)
+  - Sends welcome message on connection: "Olá! 👋 Sou o assistente UltraPixel..."
+  - Handles `chat_message` events with per-socket conversation history
+  - Uses LLM completions to generate AI responses
+  - Error handling for AI failures and unavailable service
+  - Graceful shutdown support (SIGTERM/SIGINT)
+- Installed `socket.io-client` in main project for frontend WebSocket connection
+- Created `/home/z/my-project/src/components/store/ChatWidget.tsx` — floating AI chat widget
+  - Floating button (bottom-right, purple→pink gradient) with MessageCircle/X icon toggle
+  - Chat panel: glass morphism design, 380px wide, 500px max height
+  - Header: Sparkles logo, "UltraPixel AI" text, green/red online status dot, close button
+  - Messages area: scrollable with scrollbar-thin, user msgs on right (purple gradient), AI msgs on left (glass bg)
+  - TypingIndicator component: 3 bouncing purple dots animation
+  - Input bar: text input + gradient send button, Enter key support
+  - Socket.io connection via `io("/?XTransformPort=3003")` with reconnection
+  - Session-persistent message history via useState array
+  - Framer Motion animations: panel slide-up/scale, message fade-in, icon rotation
+  - Mobile responsive: full width, 70vh height on small screens
+  - Lucide icons: MessageCircle, Send, X, Bot, Sparkles
+- Created `/home/z/my-project/src/components/store/SplashLoader.tsx` — creative loading screen
+  - Full-screen overlay with #050505 background, z-[100]
+  - Phase 1 (0-1.5s): "U" slides from left, "P" slides from right with spring physics, purple glow pulse behind
+  - Phase 2 (1.5-2.5s): Two expanding rings (border-purple-500) scale from 0 to 3x with fade-out
+  - Phase 3 (2.5-3.5s): ".digital" text fades in below logo with text-gradient-ultra styling
+  - Phase 4 (3.5-4s): Entire splash fades out and slides up, revealing main site
+  - Particle system: 24 floating dots drifting upward with varied sizes, speeds, delays, and opacities
+  - Subtle underline glow between logo and text
+  - All animations via Framer Motion (AnimatePresence, spring transitions, stagger)
+  - Calls `onComplete()` callback after animation sequence
+- Created `/home/z/my-project/src/components/store/SplashWrapper.tsx` — hydration-safe wrapper
+  - Uses `useSyncExternalStore` for both mounted detection and splash phase (avoids setState-in-effect lint rule)
+  - External store pattern for splash phase: idle → splash → content
+  - Only shows splash on first visit per session (sessionStorage flag)
+  - Fades in main content after splash completes
+  - Returns null during SSR to prevent hydration mismatch
+- Updated `/home/z/my-project/src/app/layout.tsx`
+  - Imported SplashWrapper wrapping children
+  - Imported ChatWidget rendered after children (globally accessible)
+- Fixed pre-existing lint error in ContentSection.tsx (missing `>` on div tag)
+- ESLint: 0 errors
+- Dev server: compiles successfully
+
+Stage Summary:
+- AI Chatbot: full-stack Socket.io chat widget with LLM-powered assistant (z-ai-web-dev-sdk)
+- Splash Screen: 4-phase animated loading sequence with particle effects and glow rings
+- Both features are mobile-responsive and use Framer Motion for animations
+- Splash uses external store pattern to avoid React strict effect rules
+
+---
+Task ID: 3-6-7
+Agent: full-stack-developer
+Task: Redesign Hero section, optimize responsive design, improve SEO
+
+Work Log:
+- **Hero.tsx — Complete rewrite with "Holographic Product Reveal" concept**
+  - Background: `/images/hero/hero-bg.png` as subtle background (object-cover, opacity-20), gradient overlay from #050505 to transparent
+  - Animated particle field: 24 CSS-animated dots drifting upward with varied colors (purple/cyan/pink/white), sizes, durations, and delays
+  - Large blurred gradient orb (purple→cyan) positioned behind text on desktop
+  - Left Column (60%): Badge with Sparkles icon, "text-gradient-ultra" title, subtitle, gradient "Explorar Store" CTA + glass outline "Saiba Mais" CTA, monospaced stats row (+2.500 Produtos / Envio 24h / Garantia 3 Anos)
+  - Right Column (40%): HolographicShowcase component with:
+    - Central rounded-3xl glass viewport card (aspect-square, max-w-[380px])
+    - 3D rotating ring (border-only, perspective: 1000px, rotateY animation at 12s) with a secondary counter-rotating ring
+    - 3 floating product silhouette glass cards orbiting at different speeds (15s, 10s, 8s) with gradient borders (purple/cyan/pink)
+    - Pulsing center glow dot (purple→cyan gradient animation, 3s cycle)
+    - Holographic grid floor with perspective-transformed horizontal lines + vertical lines
+    - 10 surrounding neon orbit dots in different colors (purple/cyan/pink/orange/green) with varying orbit paths and durations
+    - Scan line effect: horizontal gradient line sweeping vertically every 3 seconds
+    - 3 ambient glow circles behind card with pulsing animations
+    - Corner accent marks in different neon colors
+  - All continuous animations use CSS @keyframes (particleDrift, ringRotateY, orbitSlow/Medium/Fast, pulseGlow, scanLine, ambientPulse, neonOrbit1-4, gridFloor)
+  - Framer Motion used only for entrance animations (staggered fade + slide-up)
+  - Responsive: right column hidden on mobile (`hidden md:flex`), full 3/5 + 2/5 split on lg+
+
+- **Responsive optimization pass — targeted fixes**
+  - BentoGrid.tsx: Added `w-full overflow-hidden` to section, reduced gap to `gap-3 sm:gap-4`, added `lg:px-8` padding, added `snap-x snap-mandatory` to carousel
+  - ProductCard.tsx: Changed card width to `w-[180px] sm:w-[220px] md:w-[240px]` (was `w-[220px] sm:w-[240px]`) for < 380px screens
+  - ContentSection.tsx: Forum cards now `min-w-[240px] sm:min-w-[280px]` with `p-4 sm:p-5`, section padding improved, container overflow hidden
+  - Footer.tsx: Bottom bar uses `flex-col sm:flex-row` for proper stacking on mobile, payment methods wrap cleanly
+  - Header.tsx: Mobile Sheet width `w-[280px] sm:w-[320px] md:w-[360px]` for small screens, search overlay uses `w-[calc(100%-2rem)]` on mobile to prevent overflow
+
+- **SEO optimization — layout.tsx**
+  - Added comprehensive metadata: title, description, 17 keywords, authors, creator, publisher
+  - Full robots configuration with googleBot directives (max-video-preview, max-image-preview, max-snippet)
+  - Complete OpenGraph with type, locale (pt_PT), url, siteName, title, description, image (1152x864)
+  - Twitter card with summary_large_image
+  - Canonical URL and metadataBase set
+  - JSON-LD structured data (OnlineStore schema) with: name, url, logo, description, address (PostalAddress), telephone, email, priceRange, currenciesAccepted, paymentAccepted, shippingDetails (OfferShippingDetails with ShippingDeliveryTime)
+  - JSON-LD injected via `<script type="application/ld+json">` in `<head>`
+
+Stage Summary:
+- Hero section completely redesigned with holographic product showcase animation using CSS keyframes for performance
+- All 5 components received targeted responsive fixes for small screens
+- SEO fully optimized with rich metadata, OpenGraph, Twitter cards, and structured data
+- Pre-existing lint error in SplashWrapper.tsx (not related to this task)
+- Dev server compiles and serves successfully (200 OK)
+
+---
 Task ID: 3
 Agent: full-stack-developer
 Task: Build Header component for UltraPixel.digital

@@ -326,7 +326,7 @@ function SearchOverlay({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 top-20 z-[70] mx-auto w-[min(90vw,600px)] px-4"
+            className="fixed inset-x-0 top-20 z-[70] mx-auto w-[calc(100%-2rem)] sm:w-[min(90vw,600px)] px-0"
           >
             <div className="flex items-center gap-3 rounded-2xl bg-zinc-900/95 backdrop-blur-xl border border-white/[0.1] px-5 py-4 shadow-2xl">
               <Search className="size-5 text-zinc-500 flex-shrink-0" />
@@ -674,7 +674,7 @@ export default function Header() {
                   </SheetTrigger>
                   <SheetContent
                     side="left"
-                    className="w-[300px] sm:w-[360px] bg-zinc-950/98 backdrop-blur-2xl border-r border-white/[0.06] p-0"
+                    className="w-[280px] sm:w-[320px] md:w-[360px] bg-zinc-950/98 backdrop-blur-2xl border-r border-white/[0.06] p-0"
                   >
                     <SheetHeader className="px-6 pt-6 pb-2">
                       <SheetTitle className="flex items-center gap-0.5">

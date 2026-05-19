@@ -195,7 +195,7 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="border-t border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-6">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 sm:gap-6">
             {/* Company Info */}
             <div className="space-y-1.5">
               <p className="text-zinc-600 text-xs font-medium">
@@ -235,8 +235,8 @@ export default function Footer() {
           </div>
 
           {/* Copyright */}
-          <div className="mt-6 pt-4 border-t border-white/[0.04]">
-            <p className="text-zinc-700 text-[11px] text-center md:text-left">
+          <div className="mt-4 sm:mt-6 pt-4 border-t border-white/[0.04]">
+            <p className="text-zinc-700 text-[11px] text-left">
               © 2025 UltraPixel.digital — Todos os direitos reservados.
             </p>
           </div>

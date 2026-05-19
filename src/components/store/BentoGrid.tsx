@@ -252,7 +252,7 @@ function MiniStore({ config }: { config: CategoryConfig }) {
           {/* Scrollable product list */}
           <div
             ref={scrollRef}
-            className="flex gap-4 overflow-x-auto scrollbar-hide -mx-1 px-1 py-1"
+            className="flex gap-3 sm:gap-4 overflow-x-auto scrollbar-hide -mx-1 px-1 py-1 snap-x snap-mandatory"
           >
             {products.map((product) => (
               <ProductCard
@@ -318,7 +318,7 @@ function FeaturedStrip() {
 
 export default function BentoGrid() {
   return (
-    <section className="py-16 md:py-24 px-4 md:px-6 max-w-[1400px] mx-auto">
+    <section className="py-16 md:py-24 px-4 md:px-6 lg:px-8 w-full max-w-[1400px] mx-auto overflow-hidden">
       {/* Section header */}
       <div className="mb-10 md:mb-14">
         <span className="block text-zinc-500 font-mono text-sm tracking-widest mb-3">

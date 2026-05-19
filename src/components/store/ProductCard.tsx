@@ -97,7 +97,7 @@ export default function ProductCard({
       exit={{ opacity: 0, y: -10 }}
       whileHover={{ y: -4 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className={`group relative flex-shrink-0 w-[220px] sm:w-[240px] rounded-2xl glass border border-white/[0.06] ${colors.border} ${colors.glow} overflow-hidden transition-all duration-300`}
+      className={`group relative flex-shrink-0 w-[180px] sm:w-[220px] md:w-[240px] rounded-2xl glass border border-white/[0.06] ${colors.border} ${colors.glow} overflow-hidden transition-all duration-300`}
     >
       {/* Discount Badge */}
       {hasDiscount && (
@@ -108,19 +108,29 @@ export default function ProductCard({
         </div>
       )}
 
-      {/* Product Image Placeholder */}
-      <div className="relative w-full aspect-square overflow-hidden">
+      {/* Product Image */}
+      <div className="relative w-full aspect-square overflow-hidden bg-[#0a0a0b]">
+        {/* Real product image */}
+        {product.imageUrl && (
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+            loading="lazy"
+          />
+        )}
+        {/* Gradient fallback (always renders behind image) */}
         <div
-          className={`absolute inset-0 bg-gradient-to-br ${product.image} opacity-60 group-hover:opacity-80 transition-opacity duration-300`}
+          className={`absolute inset-0 bg-gradient-to-br ${product.image} opacity-50 group-hover:opacity-30 transition-opacity duration-300`}
         />
-        {/* Product icon overlay */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-white/10 font-mono text-[10px] uppercase tracking-widest">
+        {/* Brand overlay on image */}
+        <div className="absolute bottom-3 left-3 z-10">
+          <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-white/60 bg-black/50 backdrop-blur-sm px-2 py-0.5 rounded-md">
             {product.brand}
           </span>
         </div>
-        {/* Bottom fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[#0a0a0b] to-transparent" />
+        {/* Bottom gradient fade */}
+        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#0a0a0b] to-transparent" />
 
         {/* Add to cart button overlay on hover */}
         <motion.div
