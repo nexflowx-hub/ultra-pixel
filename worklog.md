@@ -139,3 +139,39 @@ Work Log:
 
 Stage Summary:
 - Complete UltraPixel.digital MVP assembled and running
+
+---
+Task ID: 10
+Agent: lead-engineer
+Task: Create mini-stores inside Bento Grid cards with real products
+
+Work Log:
+- Performed web research on real products across all 6 categories (Gaming, Travel Tech, Vibe Tech, PC Store, Office, Gift Cards)
+- Created `/src/data/products.ts` with 36 real products, fully typed
+  - Gaming (6): DualSense Edge, Xbox Controller, HyperX Cloud III, Switch OLED, PS5 Pro, Razer Kishi V2
+  - Travel Tech (6): Anker Nano II 65W, Epicka Adapter, Sony WH-1000XM5, Nanopresso, Samsung T7 Shield, AirTag 4-pack
+  - Vibe Tech (6): Govee LED Lamp, Ember Mug², Anker MagGo, Divoom Ditoo, Galaxy Star Projector, Clockify LED Clock
+  - PC Store (6): Razer Huntsman V3 Pro, Logitech G Pro X Superlight 2, LG UltraGear 27", Corsair MM700, Elgato Stream Deck, MacBook Air M4
+  - Office (6): Grovemade Desk Pad, Ergotron Monitor Arm, Legend Sony XF5 Notebook, JOTO Cable Kit, Lamicall Laptop Stand, Tombow Mono Graph
+  - Gift Cards (6): Steam €20/€50, PSN €25, Xbox €50, Nintendo €35, Spotify 3 Meses
+- Created `/src/components/store/ProductCard.tsx` with full product card UI
+  - Gradient image placeholder, brand/name/rating/price display
+  - Discount badge calculation, star rating, tag pills
+  - "Adicionar" button overlay on hover with Zustand cart integration
+  - "Adicionado ✓" feedback animation, auto-opens cart drawer
+  - Per-category accent color theming (purple/cyan/magenta/green/orange/slate)
+- Refactored `/src/components/store/BentoGrid.tsx` into mini-store architecture
+  - Each category card now contains a horizontal scrollable product carousel
+  - Category header with icon, title, description, product count, price range
+  - Left/Right scroll arrows appear on hover
+  - FeaturedStrip above grid shows weekly highlights
+  - Gift Cards section shows "EM BREVE" with disabled cart functionality
+- Updated `/src/app/api/products/route.ts` to serve from local catalog
+  - Supports ?category, ?tag, ?search, ?limit query params
+  - Falls back to local data when Atlas API is unavailable
+- ESLint: 0 errors, compilation successful
+
+Stage Summary:
+- 36 real products with EUR pricing across 6 categories
+- Fully functional mini-stores with product carousels, add-to-cart, and cart drawer integration
+- Products API endpoint serves local catalog with filtering support
