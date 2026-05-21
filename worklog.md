@@ -1,4 +1,164 @@
 ---
+Task ID: 4 (Hero Redesign)
+Agent: fullstack-developer
+Task: Redesign Hero section with Corsair-inspired product-focused layout
+
+Work Log:
+- **Complete rewrite of `/src/components/store/Hero.tsx`** — replaced abstract holographic showcase with product-focused Corsair-inspired design
+  - **Removed**: HolographicShowcase component (3D rotating rings, orbiting glass cards, neon orbit dots, scan line, grid floor) and all 12 associated CSS keyframes (ringRotateY, orbitSlow/Medium/Fast, pulseGlow, scanLine, neonOrbit1-4, gridFloor)
+  - **Kept**: particleDrift and ambientPulse1/2 keyframes (still used by background effects), particle field (24 animated dots), hero-bg.png background image, bottom gradient fade
+
+  - **Left Column (60% = 3/5)**:
+    - Retained: Sparkles badge pill, text-gradient-ultra title, subtitle, gradient "Explorar Store" CTA + glass outline "Saiba Mais" CTA
+    - **Added**: Category badges row below CTAs — 3 pill badges: "🎮 Gaming", "💻 PC Store", "🎧 Periféricos" with glass background, hover border glow
+    - Retained: Stats row (+2.500 Produtos / Envio 24h / Garantia 3 Anos)
+    - All items use Framer Motion staggered entrance (containerVariants + itemVariants)
+
+  - **Right Column (40% = 2/5) — ProductShowcase component**:
+    - Shows 3 featured gaming products: DualSense Edge (Sony), HyperX Cloud III Wireless (HyperX), PlayStation 5 Pro (Sony)
+    - Products sourced from `productsByCategory.gaming` filtered by "destaque" tag
+    - Each product displays: large image (next/image, 320x320), product name, gradient price (text-gradient-ultra), original price with strikethrough, star rating with review count, brand badge overlay
+    - Glass card container with per-product accent glow (purple/red/violet), inner glow at top, corner accent marks
+    - Auto-rotation every 5 seconds via `useEffect` + `setInterval`
+    - Pause on hover via `useRef<boolean>` (isPausedRef)
+    - Crossfade animation: Framer Motion AnimatePresence with opacity + y-offset + scale (productVariants: enter/center/exit)
+    - Clickable dot indicators at bottom — active dot expands to 28px width with gradient fill and glow, inactive dots are 8px circles
+    - Manual dot click resets the auto-rotation timer
+
+  - **MobileProductStrip component** (mobile fallback):
+    - Horizontal scrollable strip of compact product cards (140px wide each)
+    - Shows product image, name (line-clamp-2), and gradient price
+    - Only visible on screens below lg breakpoint (`mt-8 lg:hidden`)
+    - Uses scrollbar-hide utility for clean appearance
+
+  - **TechMeshBackground component**:
+    - Subtle animated mesh/grid pattern (Corsair-style tech background)
+    - Two overlapping CSS grids: primary (60px, purple, scrolling at 20s) + secondary (80px, cyan, counter-scrolling at 30s)
+    - Diagonal accent lines via repeating-linear-gradient(45deg)
+    - Overall opacity: 0.04 for subtlety
+
+  - **Background enhancements**:
+    - More dramatic gradient overlay: 5% opacity at edges → 40% at middle → full at bottom
+    - Radial side vignette for depth focus on left text area
+    - Larger blurred gradient orb (600px) behind text (purple→magenta→cyan)
+    - Secondary accent orb (400px) behind product showcase with ambient pulse animation
+
+  - **New CSS keyframes added**: meshScroll (60px translation), meshScrollSlow (40px translation reverse)
+  - **Removed unused imports**: no more neonDots data array
+  - **New imports added**: `useState`, `useEffect`, `useRef`, `useCallback` from React; `AnimatePresence` from Framer Motion; `Image` from next/image; `productsByCategory`, `formatPrice` from product data
+  - Fixed Framer Motion type error: cast ease tuple `[0.22, 1, 0.36, 1] as [number, number, number, number]`
+
+- **Responsive behavior**:
+  - Desktop (lg+): 3/5 + 2/5 grid split, full ProductShowcase visible
+  - Tablet (md): Right column hidden (`hidden lg:flex`), mobile product strip shows
+  - Mobile: Single column, MobileProductStrip with horizontal scroll below text content
+
+- **TypeScript**: 0 new errors in Hero.tsx (pre-existing errors in 8 other files unchanged)
+- **Build**: `next build` compiles successfully (Turbopack, 6.2s compile)
+
+Stage Summary:
+- Hero section completely redesigned from abstract holographic concept to product-focused Corsair-inspired layout
+- Rotating product showcase with 3 featured gaming products, crossfade animations, clickable dot indicators, hover-to-pause
+- Tech mesh grid background pattern adds Corsair-style tech aesthetic
+- Category badges, mobile product strip, and enhanced background effects for more polished feel
+- All existing left-column content preserved and polished
+- Component remains 'use client', uses Framer Motion for all animations, zero external image dependencies
+
+---
+Task ID: 6
+Agent: fullstack-developer
+Task: Improve ProductCard hover effects with Corsair-inspired enhancements
+
+Work Log:
+- Updated `/src/components/store/ProductCard.tsx` — 6 major hover effect enhancements
+  - **Image zoom**: Changed `scale-110` to `scale-[1.12]` with `duration-700 ease-out` (was `duration-500`)
+  - **Quick Features overlay**: First 3 features from `product.features` shown as tiny pills (text-[9px]) with semi-transparent accent-colored background at bottom of image area; only visible on hover (opacity-0 → group-hover:opacity-100 + translateY transition)
+  - **Better "Add to Cart" button**: Replaced full-image overlay with slide-up button from bottom of image area using `translate-y-full group-hover:translate-y-0`; full-width at bottom with gradient background, Plus icon, rounded-t-xl top corners, elevated shadow
+  - **Price highlight**: Added neon text-shadow glow on price when card is hovered — per-accent-color glow using Tailwind arbitrary property `[text-shadow:0_0_10px_rgba(...)]` with smooth 300ms transition
+  - **Staggered entrance animation**: Added `index` prop (default 0) to ProductCard signature; Framer Motion initial/animate now includes `delay: index * 0.05` for staggered card entrance
+  - **"Destaque" badge**: Products with "destaque" tag now show a small amber badge with ⭐ star icon in the top-right corner (coexists with discount badge in top-left)
+- Extended `colorMap` with `priceGlow` and `featureBg` entries for each accent color
+- Updated `/src/components/store/BentoGrid.tsx` to pass `index` prop
+  - MiniStore carousel: `products.map((product, i) => <ProductCard ... index={i} />)`
+  - FeaturedStrip: `featuredProducts.map((product, i) => ...)` with `delay: i * 0.08` on wrapper motion.div
+- ESLint: 0 errors on both modified files
+- Pre-existing TypeScript errors in 8 other files (unchanged, unrelated to this task)
+
+Stage Summary:
+- ProductCard now has premium Corsair-inspired hover effects: smooth 1.12x zoom, sliding add-to-cart button, feature pills overlay, neon price glow, staggered entrance, and destaque badge
+- All existing functionality preserved: cart integration, star ratings, tags, discount badges, accent color theming
+- BentoGrid updated to pass index for staggered animations
+
+---
+Task ID: 2+3
+Agent: fullstack-developer
+Task: Create UP Logo Component + Promo Marquee Banner
+
+Work Log:
+- Created `/home/z/my-project/src/components/store/Logo.tsx` — reusable "UP" logo component
+  - Displays "UP" in bold stylized letters with per-letter gradient glow effects
+  - "U" has purple glow (linear-gradient #c084fc→#a855f7→#9333ea) with drop-shadow
+  - "P" has magenta/cyan glow (linear-gradient #ec4899→#f472b6→#06b6d4) with drop-shadow
+  - ".digital" in smaller text using existing text-gradient-ultra utility (opacity-90)
+  - Accepts `size?: "sm" | "md" | "lg"` prop with full responsive config per size
+  - sm: text-xl/xs, md: text-lg sm:text-xl/xs sm:text-sm, lg: text-3xl sm:text-4xl md:text-5xl with tighter tracking
+  - No images used — purely styled text with inline gradient + Tailwind classes
+- Updated `/home/z/my-project/src/components/store/Header.tsx` — replaced logo markup with Logo component
+  - Imported Logo from @/components/store/Logo
+  - Desktop header logo: replaced two `<span>` elements with `<Logo size="md" />`
+  - Mobile sheet header logo: replaced two `<span>` elements inside SheetTitle with `<Logo size="md" />` using `asChild` prop
+  - Removed redundant `<div className="h-16" />` spacer (consolidated into page layout)
+- Created `/home/z/my-project/src/components/store/PromoBanner.tsx` — promotional marquee banner
+  - Fixed positioning below header (top-16, z-40, h-8)
+  - Background: bg-black/40 backdrop-blur-md with subtle purple-to-pink gradient overlay
+  - 5 Portuguese promotional messages scrolling horizontally in infinite loop:
+    - 🔥 Envio em 24h em Portugal Continental
+    - ⚡ Até 3 Anos de Garantia em todos os produtos
+    - 🛡️ Compra 100% Segura — Pagamento Encriptado
+    - 🎁 Novidades todas as semanas — Fica atento!
+    - 💬 Suporte 24/7 via AI Chat
+  - Messages separated by "•" bullet (text-zinc-700)
+  - Text styling: text-xs text-zinc-400 with accent words after "—" highlighted in text-zinc-200
+  - Edge fade masks (w-16) on left/right for smooth scroll appearance
+  - Bottom separator: h-px gradient line (from-transparent via-purple-500/30 to-transparent)
+  - Messages tripled (15 total) for seamless CSS animation loop
+- Updated `/home/z/my-project/src/app/globals.css` — added marquee keyframe animation
+  - @keyframes marquee: translateX(0) → translateX(-33.333%) for seamless 3x content loop
+  - .animate-marquee: 45s linear infinite animation
+- Updated `/home/z/my-project/src/app/page.tsx` — integrated PromoBanner into page layout
+  - Imported PromoBanner, rendered after Header
+  - Added consolidated h-24 spacer for fixed header (h-16) + promo banner (h-8)
+- Build: compiled successfully with 0 errors
+
+Stage Summary:
+- UP Logo: reusable component with per-letter gradient glow, 3 sizes, used in both desktop and mobile headers
+- Promo Banner: CSS-only infinite marquee with 5 PT promotional messages, fixed below header with glass effect
+- Both components are mobile-responsive and consistent with project design system
+
+---
+Task ID: 5 (Trust Section)
+Agent: fullstack-developer
+Task: Create TrustSection component — "Why Buy from UltraPixel" section
+
+Work Log:
+- Created `/home/z/my-project/src/components/store/TrustSection.tsx` — trust/reassurance section
+  - 4 trust items in responsive grid (1 col mobile, 2 col sm, 4 col lg): Envio Expresso, Garantia Alargada, Pagamento Seguro, Suporte 24/7
+  - Each item is a glass card (rounded-2xl) with: colored icon circle (40x40), white title (font-semibold), zinc-500 description (text-sm)
+  - Icons from lucide-react: Truck (neon-purple), Shield (neon-cyan), Lock (neon-magenta/pink), Headphones (neon-green)
+  - Hover effects: border glow per accent color, colored shadow, slight scale+lift (whileHover scale 1.03, y -4)
+  - Framer Motion animations: staggered entrance from bottom (0.12s stagger), cubic-bezier easing, whileInView with once:true
+  - Section header: "CONFIANÇA" mono label, "Porquê comprar na UltraPixel?" bold title, "A tua confiança é a nossa prioridade" subtitle
+  - Gradient separator line at top (purple, from-transparent via-purple-500/40 to-transparent)
+  - Each card has background gradient orb + top accent line that fades in on hover
+  - Proper spacing: py-16 md:py-24, max-w-7xl mx-auto, px-4 md:px-6 lg:px-8
+- ESLint: 0 errors
+- Fixed Framer Motion ease type (cast to [number, number, number, number] tuple)
+
+Stage Summary:
+- TrustSection component fully implemented with glass cards, neon accent colors, hover effects, and staggered Framer Motion entrance animations
+- Consistent with project design system (glass utility, neon colors, mono labels, gradient separators)
+
+---
 Task ID: 4-5
 Agent: full-stack-developer
 Task: Build AI Chatbot Widget and Creative Splash Screen

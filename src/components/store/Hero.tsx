@@ -1,11 +1,35 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import Image from 'next/image'
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { productsByCategory, formatPrice } from '@/data/products'
 
 // ──────────────────────────────────────────────
-// CSS Keyframes for continuous animations
+// Featured gaming products for the showcase
+// ──────────────────────────────────────────────
+
+const showcaseProducts = productsByCategory.gaming
+  .filter((p) => p.tags.includes('destaque'))
+  .slice(0, 3)
+
+// Per-product accent glow colors
+const productGlowColors: Record<string, string> = {
+  'gam-001': 'rgba(168, 85, 247, 0.25)',   // purple — DualSense
+  'gam-003': 'rgba(239, 68, 68, 0.25)',     // red — HyperX
+  'gam-005': 'rgba(124, 58, 237, 0.25)',    // violet — PS5 Pro
+}
+
+const productGlowBoxShadows: Record<string, string> = {
+  'gam-001': '0 0 80px rgba(168, 85, 247, 0.15), 0 0 160px rgba(168, 85, 247, 0.08)',
+  'gam-003': '0 0 80px rgba(239, 68, 68, 0.15), 0 0 160px rgba(239, 68, 68, 0.08)',
+  'gam-005': '0 0 80px rgba(124, 58, 237, 0.15), 0 0 160px rgba(124, 58, 237, 0.08)',
+}
+
+// ──────────────────────────────────────────────
+// CSS Keyframes
 // ──────────────────────────────────────────────
 
 const heroKeyframes = `
@@ -26,44 +50,6 @@ const heroKeyframes = `
   }
 }
 
-@keyframes ringRotateY {
-  0% { transform: rotateY(0deg) rotateX(15deg); }
-  100% { transform: rotateY(360deg) rotateX(15deg); }
-}
-
-@keyframes orbitSlow {
-  0% { transform: rotate(0deg) translateX(90px) rotate(0deg); }
-  100% { transform: rotate(360deg) translateX(90px) rotate(-360deg); }
-}
-
-@keyframes orbitMedium {
-  0% { transform: rotate(0deg) translateX(70px) rotate(0deg); }
-  100% { transform: rotate(360deg) translateX(70px) rotate(-360deg); }
-}
-
-@keyframes orbitFast {
-  0% { transform: rotate(0deg) translateX(55px) rotate(0deg); }
-  100% { transform: rotate(360deg) translateX(55px) rotate(-360deg); }
-}
-
-@keyframes pulseGlow {
-  0%, 100% {
-    background: radial-gradient(circle, rgba(168,85,247,0.8) 0%, rgba(168,85,247,0.2) 50%, transparent 70%);
-    transform: scale(1);
-  }
-  50% {
-    background: radial-gradient(circle, rgba(6,182,212,0.8) 0%, rgba(6,182,212,0.2) 50%, transparent 70%);
-    transform: scale(1.3);
-  }
-}
-
-@keyframes scanLine {
-  0% { top: -10%; opacity: 0; }
-  5% { opacity: 1; }
-  95% { opacity: 1; }
-  100% { top: 110%; opacity: 0; }
-}
-
 @keyframes ambientPulse1 {
   0%, 100% { opacity: 0.15; transform: scale(1); }
   50% { opacity: 0.3; transform: scale(1.1); }
@@ -74,35 +60,19 @@ const heroKeyframes = `
   50% { opacity: 0.25; transform: scale(1.15); }
 }
 
-@keyframes neonOrbit1 {
-  0% { transform: rotate(0deg) translateX(200px) rotate(0deg); }
-  100% { transform: rotate(360deg) translateX(200px) rotate(-360deg); }
+@keyframes meshScroll {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(60px, 60px); }
 }
 
-@keyframes neonOrbit2 {
-  0% { transform: rotate(120deg) translateX(195px) rotate(-120deg); }
-  100% { transform: rotate(480deg) translateX(195px) rotate(-480deg); }
-}
-
-@keyframes neonOrbit3 {
-  0% { transform: rotate(240deg) translateX(210px) rotate(-240deg); }
-  100% { transform: rotate(600deg) translateX(210px) rotate(-600deg); }
-}
-
-@keyframes neonOrbit4 {
-  0% { transform: rotate(60deg) translateX(185px) rotate(-60deg); }
-  100% { transform: rotate(420deg) translateX(185px) rotate(-420deg); }
-}
-
-@keyframes gridFloor {
-  0% { opacity: 0.15; }
-  50% { opacity: 0.25; }
-  100% { opacity: 0.15; }
+@keyframes meshScrollSlow {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(-40px, -40px); }
 }
 `
 
 // ──────────────────────────────────────────────
-// Animation Variants (Framer Motion — entrance only)
+// Animation Variants (Framer Motion — entrance)
 // ──────────────────────────────────────────────
 
 const containerVariants = {
@@ -110,7 +80,7 @@ const containerVariants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.15,
+      staggerChildren: 0.12,
       delayChildren: 0.1,
     },
   },
@@ -121,8 +91,15 @@ const itemVariants = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
   },
+}
+
+// Product crossfade variants
+const productVariants = {
+  enter: { opacity: 0, y: 20, scale: 0.97 },
+  center: { opacity: 1, y: 0, scale: 1 },
+  exit: { opacity: 0, y: -20, scale: 0.97 },
 }
 
 // ──────────────────────────────────────────────
@@ -133,6 +110,12 @@ const stats = [
   { value: '+2.500', label: 'Produtos' },
   { value: 'Envio', label: '24h' },
   { value: 'Garantia', label: '3 Anos' },
+]
+
+const categoryBadges = [
+  { icon: '🎮', label: 'Gaming' },
+  { icon: '💻', label: 'PC Store' },
+  { icon: '🎧', label: 'Periféricos' },
 ]
 
 // Generate 24 particles with random positions and animation durations
@@ -152,243 +135,269 @@ const particles = Array.from({ length: 24 }, (_, i) => ({
           : 'rgba(255,255,255,0.3)',
 }))
 
-// Surrounding neon dots for the holographic card
-const neonDots = [
-  { color: '#a855f7', size: 6, orbit: 'neonOrbit1', duration: 18 },
-  { color: '#06b6d4', size: 5, orbit: 'neonOrbit2', duration: 22 },
-  { color: '#ec4899', size: 4, orbit: 'neonOrbit3', duration: 25 },
-  { color: '#f97316', size: 5, orbit: 'neonOrbit4', duration: 20 },
-  { color: '#22c55e', size: 4, orbit: 'neonOrbit1', duration: 28 },
-  { color: '#a855f7', size: 3, orbit: 'neonOrbit3', duration: 16 },
-  { color: '#06b6d4', size: 4, orbit: 'neonOrbit2', duration: 24 },
-  { color: '#ec4899', size: 3, orbit: 'neonOrbit4', duration: 30 },
-  { color: '#f97316', size: 3, orbit: 'neonOrbit1', duration: 21 },
-  { color: '#22c55e', size: 4, orbit: 'neonOrbit3', duration: 19 },
-]
-
 // ──────────────────────────────────────────────
-// Holographic Product Showcase Component
+// Mesh Grid Background Pattern
 // ──────────────────────────────────────────────
 
-function HolographicShowcase() {
+function TechMeshBackground() {
   return (
-    <div className="relative flex items-center justify-center w-full aspect-square max-w-[380px] mx-auto">
-      {/* Ambient glow circles behind card */}
+    <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-[0.04]">
+      {/* Primary mesh grid — scrolling slowly */}
       <div
-        className="absolute w-[140%] h-[140%] rounded-full pointer-events-none"
+        className="absolute inset-0"
         style={{
-          background: 'radial-gradient(circle, rgba(168,85,247,0.2) 0%, rgba(6,182,212,0.1) 40%, transparent 70%)',
-          animation: 'ambientPulse1 6s ease-in-out infinite',
+          backgroundImage:
+            'linear-gradient(rgba(168,85,247,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(168,85,247,0.5) 1px, transparent 1px)',
+          backgroundSize: '60px 60px',
+          animation: 'meshScroll 20s linear infinite',
         }}
       />
+      {/* Secondary mesh grid — counter-scrolling */}
       <div
-        className="absolute w-[120%] h-[120%] rounded-full pointer-events-none -top-[10%] -left-[5%]"
+        className="absolute inset-0"
         style={{
-          background: 'radial-gradient(circle, rgba(236,72,153,0.15) 0%, transparent 60%)',
-          animation: 'ambientPulse2 8s ease-in-out infinite 2s',
+          backgroundImage:
+            'linear-gradient(rgba(6,182,212,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,0.3) 1px, transparent 1px)',
+          backgroundSize: '80px 80px',
+          animation: 'meshScrollSlow 30s linear infinite',
         }}
       />
+      {/* Diagonal accent lines */}
       <div
-        className="absolute w-[110%] h-[110%] rounded-full pointer-events-none -bottom-[5%] -right-[5%]"
+        className="absolute inset-0"
         style={{
-          background: 'radial-gradient(circle, rgba(6,182,212,0.12) 0%, transparent 55%)',
-          animation: 'ambientPulse1 7s ease-in-out infinite 4s',
+          backgroundImage:
+            'repeating-linear-gradient(45deg, transparent, transparent 120px, rgba(168,85,247,0.15) 120px, rgba(168,85,247,0.15) 121px)',
+        }}
+      />
+    </div>
+  )
+}
+
+// ──────────────────────────────────────────────
+// Rotating Product Showcase (Right Column)
+// ──────────────────────────────────────────────
+
+function ProductShowcase() {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const isPausedRef = useRef(false)
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  const startRotation = useCallback(() => {
+    if (intervalRef.current) clearInterval(intervalRef.current)
+    intervalRef.current = setInterval(() => {
+      if (!isPausedRef.current) {
+        setActiveIndex((prev) => (prev + 1) % showcaseProducts.length)
+      }
+    }, 5000)
+  }, [])
+
+  useEffect(() => {
+    startRotation()
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current)
+    }
+  }, [startRotation])
+
+  const handleDotClick = (index: number) => {
+    setActiveIndex(index)
+    // Reset the timer when manually switching
+    startRotation()
+  }
+
+  const handleMouseEnter = () => {
+    isPausedRef.current = true
+  }
+
+  const handleMouseLeave = () => {
+    isPausedRef.current = false
+  }
+
+  const currentProduct = showcaseProducts[activeIndex]
+
+  return (
+    <div
+      className="relative w-full flex flex-col items-center justify-center"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      {/* Ambient glow behind the showcase */}
+      <div
+        className="absolute pointer-events-none transition-all duration-1000 ease-in-out"
+        style={{
+          top: '10%',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: '120%',
+          height: '120%',
+          background: `radial-gradient(circle, ${productGlowColors[currentProduct.id] ?? 'rgba(168,85,247,0.2)'} 0%, transparent 70%)`,
+          filter: 'blur(60px)',
         }}
       />
 
-      {/* Surrounding neon orbit dots */}
-      {neonDots.map((dot, i) => (
-        <div
-          key={`neon-${i}`}
-          className="absolute rounded-full"
-          style={{
-            width: dot.size,
-            height: dot.size,
-            backgroundColor: dot.color,
-            boxShadow: `0 0 ${dot.size * 3}px ${dot.color}`,
-            animation: `${dot.orbit} ${dot.duration}s linear infinite ${i * 1.5}s`,
-            left: '50%',
-            top: '50%',
-            marginLeft: -(dot.size / 2),
-            marginTop: -(dot.size / 2),
-          }}
-        />
-      ))}
-
-      {/* Central glass viewport card */}
-      <div
-        className="relative w-full h-full rounded-3xl overflow-hidden"
-        style={{
-          background: 'linear-gradient(135deg, rgba(168,85,247,0.08) 0%, rgba(6,182,212,0.04) 50%, rgba(255,255,255,0.02) 100%)',
-          border: '1px solid rgba(255,255,255,0.08)',
-          boxShadow: `
-            0 0 60px rgba(168,85,247,0.1),
-            0 0 120px rgba(6,182,212,0.05),
-            inset 0 0 80px rgba(168,85,247,0.03)
-          `,
-          backdropFilter: 'blur(20px)',
-        }}
-      >
-        {/* Holographic grid floor */}
-        <div
-          className="absolute bottom-0 left-0 right-0 h-[55%] pointer-events-none"
-          style={{ animation: 'gridFloor 4s ease-in-out infinite' }}
-        >
-          {/* Perspective grid lines - horizontal */}
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+      {/* Product card container */}
+      <div className="relative w-full max-w-[340px] lg:max-w-[380px]">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentProduct.id}
+            variants={productVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="relative flex flex-col items-center"
+          >
+            {/* Product image card */}
             <div
-              key={`gh-${i}`}
-              className="absolute left-0 right-0"
+              className="relative w-full aspect-square rounded-3xl overflow-hidden"
               style={{
-                bottom: `${i * 7}%`,
-                height: '1px',
-                background:
-                  'linear-gradient(90deg, transparent 0%, rgba(168,85,247,0.25) 20%, rgba(6,182,212,0.2) 80%, transparent 100%)',
-                transform: `perspective(300px) rotateX(${i * 3 + 10}deg)`,
-                transformOrigin: 'bottom center',
+                background: 'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                backdropFilter: 'blur(20px)',
+                boxShadow: productGlowBoxShadows[currentProduct.id] ?? productGlowBoxShadows['gam-001'],
               }}
-            />
+            >
+              {/* Inner glow at top of card */}
+              <div
+                className="absolute top-0 left-0 right-0 h-1/3 pointer-events-none transition-all duration-1000"
+                style={{
+                  background: `radial-gradient(ellipse at 50% 0%, ${productGlowColors[currentProduct.id] ?? 'rgba(168,85,247,0.2)'} 0%, transparent 70%)`,
+                }}
+              />
+
+              {/* Product image */}
+              <div className="relative w-full h-full flex items-center justify-center p-8">
+                <Image
+                  src={currentProduct.imageUrl}
+                  alt={currentProduct.name}
+                  width={320}
+                  height={320}
+                  className="relative z-10 object-contain drop-shadow-2xl transition-transform duration-700 hover:scale-105"
+                  style={{
+                    filter: 'brightness(1.1) contrast(1.05)',
+                  }}
+                />
+              </div>
+
+              {/* Corner accents — Corsair tech feel */}
+              <div className="absolute top-3 left-3 w-8 h-8 border-t border-l border-neon-purple/20 rounded-tl-xl" />
+              <div className="absolute top-3 right-3 w-8 h-8 border-t border-r border-neon-cyan/20 rounded-tr-xl" />
+              <div className="absolute bottom-3 left-3 w-8 h-8 border-b border-l border-neon-magenta/20 rounded-bl-xl" />
+              <div className="absolute bottom-3 right-3 w-8 h-8 border-b border-r border-neon-cyan/20 rounded-br-xl" />
+
+              {/* Brand badge — top-right overlay */}
+              <div className="absolute top-4 right-4 z-20">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider glass text-zinc-300">
+                  {currentProduct.brand}
+                </span>
+              </div>
+            </div>
+
+            {/* Product info below card */}
+            <div className="w-full mt-5 flex flex-col items-center gap-2">
+              {/* Product name */}
+              <h3 className="text-white font-semibold text-base lg:text-lg text-center leading-snug max-w-[300px]">
+                {currentProduct.name}
+              </h3>
+
+              {/* Price with gradient */}
+              <div className="flex items-center gap-3">
+                <span className="text-gradient-ultra font-bold text-xl lg:text-2xl">
+                  {formatPrice(currentProduct.priceEur)}
+                </span>
+                {currentProduct.originalPriceEur && (
+                  <span className="text-zinc-600 text-sm line-through">
+                    {formatPrice(currentProduct.originalPriceEur)}
+                  </span>
+                )}
+              </div>
+
+              {/* Star rating */}
+              <div className="flex items-center gap-1.5">
+                {[...Array(5)].map((_, i) => (
+                  <svg
+                    key={i}
+                    className="w-3.5 h-3.5"
+                    viewBox="0 0 20 20"
+                    fill={i < Math.round(currentProduct.rating) ? '#a855f7' : 'none'}
+                    stroke={i < Math.round(currentProduct.rating) ? '#a855f7' : '#52525b'}
+                    strokeWidth="1.5"
+                  >
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.37 2.448a1 1 0 00-.364 1.118l1.287 3.957c.3.921-.755 1.688-1.54 1.118l-3.37-2.448a1 1 0 00-1.176 0l-3.37 2.448c-.784.57-1.838-.197-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L2.063 9.384c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.957z" />
+                  </svg>
+                ))}
+                <span className="text-zinc-500 text-xs ml-1">({currentProduct.reviewCount})</span>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Dot indicators */}
+        <div className="flex items-center justify-center gap-2.5 mt-6">
+          {showcaseProducts.map((product, i) => (
+            <button
+              key={product.id}
+              onClick={() => handleDotClick(i)}
+              className="relative transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-purple rounded-full"
+              aria-label={`Show ${product.name}`}
+            >
+              <div
+                className="rounded-full transition-all duration-500"
+                style={{
+                  width: i === activeIndex ? '28px' : '8px',
+                  height: '8px',
+                  background:
+                    i === activeIndex
+                      ? `linear-gradient(90deg, ${productGlowColors[product.id] ?? 'rgba(168,85,247,0.6)'}, rgba(6,182,212,0.5))`
+                      : 'rgba(255,255,255,0.15)',
+                  boxShadow:
+                    i === activeIndex
+                      ? `0 0 12px ${productGlowColors[product.id] ?? 'rgba(168,85,247,0.3)'}`
+                      : 'none',
+                }}
+              />
+            </button>
           ))}
-          {/* Vertical grid lines */}
-          {[15, 30, 45, 55, 70, 85].map((left) => (
-            <div
-              key={`gv-${left}`}
-              className="absolute bottom-0 h-full"
-              style={{
-                left: `${left}%`,
-                width: '1px',
-                background:
-                  'linear-gradient(180deg, transparent 0%, rgba(168,85,247,0.2) 40%, rgba(6,182,212,0.15) 100%)',
-              }}
-            />
-          ))}
         </div>
+      </div>
+    </div>
+  )
+}
 
-        {/* 3D Rotating Ring */}
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[180px] h-[180px] md:w-[200px] md:h-[200px] pointer-events-none"
-          style={{
-            perspective: '1000px',
-          }}
-        >
-          <div
-            className="w-full h-full rounded-full border-2"
-            style={{
-              borderColor: 'rgba(168,85,247,0.25)',
-              boxShadow: '0 0 20px rgba(168,85,247,0.1), inset 0 0 20px rgba(168,85,247,0.05)',
-              animation: 'ringRotateY 12s linear infinite',
-              transformStyle: 'preserve-3d',
-            }}
-          />
-          {/* Second ring - offset */}
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140px] h-[140px] md:w-[160px] md:h-[160px] rounded-full border"
-            style={{
-              borderColor: 'rgba(6,182,212,0.15)',
-              boxShadow: '0 0 15px rgba(6,182,212,0.08)',
-              animation: 'ringRotateY 12s linear infinite reverse',
-              transformStyle: 'preserve-3d',
-            }}
-          />
-        </div>
+// ──────────────────────────────────────────────
+// Mobile Product Strip (compact horizontal view)
+// ──────────────────────────────────────────────
 
-        {/* Floating product silhouettes orbiting */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-0 h-0">
-          {/* Orbit 1 - Slow (purple card) */}
+function MobileProductStrip() {
+  return (
+    <div className="mt-8 lg:hidden">
+      <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 px-1">
+        {showcaseProducts.map((product) => (
           <div
-            className="absolute"
+            key={product.id}
+            className="flex-shrink-0 w-[140px] rounded-2xl p-3 flex flex-col items-center gap-2"
             style={{
-              animation: 'orbitSlow 15s linear infinite',
-              transformOrigin: '0 0',
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)',
+              border: '1px solid rgba(255,255,255,0.06)',
             }}
           >
-            <div
-              className="w-12 h-12 md:w-14 md:h-14 rounded-xl"
-              style={{
-                background: 'linear-gradient(135deg, rgba(168,85,247,0.15) 0%, rgba(168,85,247,0.05) 100%)',
-                border: '1px solid rgba(168,85,247,0.3)',
-                marginLeft: '-24px',
-                marginTop: '-24px',
-                backdropFilter: 'blur(10px)',
-                boxShadow: '0 0 15px rgba(168,85,247,0.15)',
-              }}
-            />
+            <div className="relative w-24 h-24 rounded-xl overflow-hidden">
+              <Image
+                src={product.imageUrl}
+                alt={product.name}
+                width={96}
+                height={96}
+                className="object-cover"
+              />
+            </div>
+            <span className="text-zinc-400 text-[11px] text-center leading-tight line-clamp-2">
+              {product.name}
+            </span>
+            <span className="text-gradient-ultra font-bold text-sm">
+              {formatPrice(product.priceEur)}
+            </span>
           </div>
-
-          {/* Orbit 2 - Medium (cyan card) */}
-          <div
-            className="absolute"
-            style={{
-              animation: 'orbitMedium 10s linear infinite 3s',
-              transformOrigin: '0 0',
-            }}
-          >
-            <div
-              className="w-10 h-10 md:w-12 md:h-12 rounded-lg"
-              style={{
-                background: 'linear-gradient(135deg, rgba(6,182,212,0.15) 0%, rgba(6,182,212,0.05) 100%)',
-                border: '1px solid rgba(6,182,212,0.3)',
-                marginLeft: '-20px',
-                marginTop: '-20px',
-                backdropFilter: 'blur(10px)',
-                boxShadow: '0 0 15px rgba(6,182,212,0.15)',
-              }}
-            />
-          </div>
-
-          {/* Orbit 3 - Fast (pink card) */}
-          <div
-            className="absolute"
-            style={{
-              animation: 'orbitFast 8s linear infinite 1s',
-              transformOrigin: '0 0',
-            }}
-          >
-            <div
-              className="w-8 h-8 md:w-10 md:h-10 rounded-lg"
-              style={{
-                background: 'linear-gradient(135deg, rgba(236,72,153,0.15) 0%, rgba(236,72,153,0.05) 100%)',
-                border: '1px solid rgba(236,72,153,0.3)',
-                marginLeft: '-16px',
-                marginTop: '-16px',
-                backdropFilter: 'blur(10px)',
-                boxShadow: '0 0 15px rgba(236,72,153,0.15)',
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Center pulsing glow dot */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-          <div
-            className="w-6 h-6 rounded-full"
-            style={{
-              animation: 'pulseGlow 3s ease-in-out infinite',
-            }}
-          />
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white/90"
-            style={{
-              boxShadow: '0 0 10px rgba(255,255,255,0.6)',
-            }}
-          />
-        </div>
-
-        {/* Scan line effect */}
-        <div
-          className="absolute left-0 right-0 h-[2px] pointer-events-none"
-          style={{
-            background: 'linear-gradient(90deg, transparent 0%, rgba(168,85,247,0.6) 20%, rgba(6,182,212,0.8) 50%, rgba(168,85,247,0.6) 80%, transparent 100%)',
-            boxShadow: '0 0 20px rgba(6,182,212,0.3), 0 0 40px rgba(168,85,247,0.15)',
-            animation: 'scanLine 3s ease-in-out infinite',
-          }}
-        />
-
-        {/* Corner accents */}
-        <div className="absolute top-3 left-3 w-6 h-6 border-t border-l border-neon-purple/30 rounded-tl-lg" />
-        <div className="absolute top-3 right-3 w-6 h-6 border-t border-r border-neon-cyan/30 rounded-tr-lg" />
-        <div className="absolute bottom-3 left-3 w-6 h-6 border-b border-l border-neon-magenta/30 rounded-bl-lg" />
-        <div className="absolute bottom-3 right-3 w-6 h-6 border-b border-r border-neon-orange/30 rounded-br-lg" />
+        ))}
       </div>
     </div>
   )
@@ -412,17 +421,30 @@ export default function Hero() {
             backgroundImage: 'url(/images/hero/hero-bg.png)',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
-            opacity: 0.2,
+            opacity: 0.15,
           }}
         />
 
-        {/* ── Gradient overlay from top ── */}
+        {/* ── Dramatic gradient overlay ── */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: 'linear-gradient(180deg, #050505 0%, transparent 50%, rgba(5,5,5,0.6) 100%)',
+            background:
+              'linear-gradient(180deg, #050505 0%, rgba(5,5,5,0.7) 30%, rgba(5,5,5,0.4) 60%, #050505 100%)',
           }}
         />
+
+        {/* ── Side vignette for depth ── */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse at 30% 50%, transparent 40%, rgba(5,5,5,0.6) 100%)',
+          }}
+        />
+
+        {/* ── Tech mesh grid background ── */}
+        <TechMeshBackground />
 
         {/* ── Animated particle field ── */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -446,18 +468,34 @@ export default function Hero() {
         <div
           className="absolute pointer-events-none hidden lg:block"
           style={{
-            top: '15%',
-            left: '5%',
-            width: '500px',
-            height: '500px',
-            background: 'radial-gradient(circle, rgba(168,85,247,0.15) 0%, rgba(6,182,212,0.08) 50%, transparent 70%)',
+            top: '10%',
+            left: '0%',
+            width: '600px',
+            height: '600px',
+            background:
+              'radial-gradient(circle, rgba(168,85,247,0.12) 0%, rgba(236,72,153,0.06) 40%, rgba(6,182,212,0.04) 60%, transparent 70%)',
+            filter: 'blur(100px)',
+          }}
+        />
+
+        {/* ── Secondary accent orb behind product showcase ── */}
+        <div
+          className="absolute pointer-events-none hidden lg:block"
+          style={{
+            top: '20%',
+            right: '5%',
+            width: '400px',
+            height: '400px',
+            background:
+              'radial-gradient(circle, rgba(6,182,212,0.08) 0%, rgba(168,85,247,0.05) 50%, transparent 70%)',
             filter: 'blur(80px)',
+            animation: 'ambientPulse2 8s ease-in-out infinite 2s',
           }}
         />
 
         {/* ── Main content ── */}
         <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-10 items-center">
             {/* ── Left Column — Text Content (60% = 3/5) ── */}
             <motion.div
               className="lg:col-span-3 flex flex-col gap-6 md:gap-8"
@@ -514,6 +552,22 @@ export default function Hero() {
                 </Button>
               </motion.div>
 
+              {/* Category badges row */}
+              <motion.div
+                variants={itemVariants}
+                className="flex flex-wrap items-center gap-2 mt-1"
+              >
+                {categoryBadges.map((badge) => (
+                  <span
+                    key={badge.label}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-zinc-400 bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.12] hover:text-zinc-300 transition-colors duration-300 cursor-default"
+                  >
+                    <span className="text-sm">{badge.icon}</span>
+                    {badge.label}
+                  </span>
+                ))}
+              </motion.div>
+
               {/* Stats row */}
               <motion.div
                 variants={itemVariants}
@@ -529,16 +583,19 @@ export default function Hero() {
                 ))}
                 <div className="hidden md:block w-px h-8 bg-zinc-800" />
               </motion.div>
+
+              {/* Mobile product strip */}
+              <MobileProductStrip />
             </motion.div>
 
-            {/* ── Right Column — Holographic Showcase (40% = 2/5) ── */}
+            {/* ── Right Column — Product Showcase (40% = 2/5) ── */}
             <motion.div
-              className="lg:col-span-2 hidden md:flex justify-center items-center"
-              initial={{ opacity: 0, scale: 0.8 }}
+              className="lg:col-span-2 hidden lg:flex justify-center items-center"
+              initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.4 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
             >
-              <HolographicShowcase />
+              <ProductShowcase />
             </motion.div>
           </div>
         </div>

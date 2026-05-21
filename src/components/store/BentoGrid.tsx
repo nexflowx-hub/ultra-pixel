@@ -254,11 +254,12 @@ function MiniStore({ config }: { config: CategoryConfig }) {
             ref={scrollRef}
             className="flex gap-3 sm:gap-4 overflow-x-auto scrollbar-hide -mx-1 px-1 py-1 snap-x snap-mandatory"
           >
-            {products.map((product) => (
+            {products.map((product, i) => (
               <ProductCard
                 key={product.id}
                 product={product}
                 accentColor={config.accentColor}
+                index={i}
               />
             ))}
           </div>
@@ -296,15 +297,15 @@ function FeaturedStrip() {
         <div className="h-px flex-1 bg-gradient-to-r from-white/[0.06] to-transparent" />
       </div>
       <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-2">
-        {featuredProducts.map((product) => (
+        {featuredProducts.map((product, i) => (
           <motion.div
             key={product.id}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.4, delay: i * 0.08 }}
           >
-            <ProductCard product={product} accentColor="purple" />
+            <ProductCard product={product} accentColor="purple" index={i} />
           </motion.div>
         ))}
       </div>

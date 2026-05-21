@@ -21,6 +21,7 @@ import {
   Gift,
 } from "lucide-react";
 
+import Logo from "@/components/store/Logo";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -499,13 +500,8 @@ export default function Header() {
         <nav className="bg-black/60 backdrop-blur-xl border-b border-white/[0.06]">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
             {/* ── Left: Logo ── */}
-            <Link href="/" className="flex items-center gap-0.5 flex-shrink-0">
-              <span className="text-lg font-bold tracking-tight text-white">
-                UltraPixel
-              </span>
-              <span className="text-lg font-bold tracking-tight text-gradient-ultra">
-                .digital
-              </span>
+            <Link href="/" className="flex items-center flex-shrink-0">
+              <Logo size="md" />
             </Link>
 
             {/* ── Center: Desktop Nav ── */}
@@ -677,13 +673,8 @@ export default function Header() {
                     className="w-[280px] sm:w-[320px] md:w-[360px] bg-zinc-950/98 backdrop-blur-2xl border-r border-white/[0.06] p-0"
                   >
                     <SheetHeader className="px-6 pt-6 pb-2">
-                      <SheetTitle className="flex items-center gap-0.5">
-                        <span className="text-lg font-bold text-white">
-                          UltraPixel
-                        </span>
-                        <span className="text-lg font-bold text-gradient-ultra">
-                          .digital
-                        </span>
+                      <SheetTitle asChild>
+                        <Logo size="md" />
                       </SheetTitle>
                     </SheetHeader>
                     <MobileNav />
@@ -717,8 +708,6 @@ export default function Header() {
         </DrawerContent>
       </Drawer>
 
-      {/* Spacer to prevent content from going behind header */}
-      <div className="h-16" />
     </>
   );
 }
