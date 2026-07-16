@@ -599,3 +599,28 @@ Stage Summary:
 - Resolução page includes printable EU-compliant resolution form template
 - All pages have proper SEO metadata with canonical URLs
 - Company info (Greenpocket, NIPC PT516259342, Sátão address) used throughout
+
+---
+Task ID: 1-8
+Agent: lead-engineer
+Task: Legal compliance, digital products, company data integration, GitHub push
+
+Work Log:
+- Copied 6 payment method SVGs (visa, mastercard, mbway, apple-pay, bizum, pix) to /public/images/payments/
+- Copied 33 case study images from nexflowx repo to /public/images/cases/
+- Updated Footer with real Greenpocket company data (NIPC PT516259342, Sátão address)
+- Added 6 real payment SVG logos replacing text badges
+- Created custom Livro de Reclamações inline SVG badge with neon gradient colors
+- Created 6 legal/info pages: FAQ, Envios, Devoluções, Garantia, Resolução, Contacto
+- Created Digital Products section with 8 N8N workflow automation products from nexflowx data
+- Added "Workflows" link to Header navigation (desktop + mobile)
+- Updated layout.tsx metadata with correct company info
+- Updated JSON-LD structured data with real address
+- Pushed to GitHub (nexflowx-hub/ultra-pixel)
+- Browser verification: all pages rendering, footer data correct, 6 payment logos, scroll-to-workflows works
+
+Stage Summary:
+- Full PT/EU legal compliance implemented in footer and 6 dedicated pages
+- 8 N8N workflow digital products integrated with real case study images from nexflowx
+- Company data: Greenpocket, Unipessoal Lda, NIPC PT516259342, Capital €5.000, Sátão/Viseu
+- GitHub pushed successfully
