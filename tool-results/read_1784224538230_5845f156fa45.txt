@@ -1,0 +1,747 @@
+     1→"use client";
+     2→
+     3→import React, { useState, useRef, useEffect, useCallback } from "react";
+     4→import Link from "next/link";
+     5→import { motion, AnimatePresence } from "framer-motion";
+     6→import {
+     7→  Search,
+     8→  ShoppingCart,
+     9→  Menu,
+    10→  X,
+    11→  ChevronDown,
+    12→  Plus,
+    13→  Minus,
+    14→  Trash2,
+    15→  Globe,
+    16→  Gamepad2,
+    17→  Plane,
+    18→  Sparkles,
+    19→  Monitor,
+    20→  Briefcase,
+    21→  Gift,
+    22→  Workflow,
+    23→} from "lucide-react";
+    24→
+    25→import Logo from "@/components/store/Logo";
+    26→import { Button } from "@/components/ui/button";
+    27→import { Separator } from "@/components/ui/separator";
+    28→import {
+    29→  Sheet,
+    30→  SheetTrigger,
+    31→  SheetContent,
+    32→  SheetHeader,
+    33→  SheetTitle,
+    34→  SheetClose,
+    35→} from "@/components/ui/sheet";
+    36→import {
+    37→  Drawer,
+    38→  DrawerContent,
+    39→  DrawerHeader,
+    40→  DrawerTitle,
+    41→  DrawerFooter,
+    42→  DrawerClose,
+    43→} from "@/components/ui/drawer";
+    44→import { useCartStore, type CartItem } from "@/store/cart";
+    45→
+    46→// ──────────────────────────────────────────────
+    47→// Types & Data
+    48→// ──────────────────────────────────────────────
+    49→
+    50→interface NavCategory {
+    51→  name: string;
+    52→  icon: React.ReactNode;
+    53→  items: string[];
+    54→}
+    55→
+    56→const storeCategories: NavCategory[] = [
+    57→  {
+    58→    name: "Gaming",
+    59→    icon: <Gamepad2 className="size-5 text-neon-purple" />,
+    60→    items: ["Consolas", "Acessórios", "Jogos"],
+    61→  },
+    62→  {
+    63→    name: "Travel Tech",
+    64→    icon: <Plane className="size-5 text-neon-cyan" />,
+    65→    items: ["Acessórios Nómadas Digitais"],
+    66→  },
+    67→  {
+    68→    name: "Vibe Tech",
+    69→    icon: <Sparkles className="size-5 text-neon-magenta" />,
+    70→    items: ["Gadgets Digitais"],
+    71→  },
+    72→  {
+    73→    name: "PC Store",
+    74→    icon: <Monitor className="size-5 text-neon-orange" />,
+    75→    items: ["Notebooks", "Periféricos"],
+    76→  },
+    77→  {
+    78→    name: "Office",
+    79→    icon: <Briefcase className="size-5 text-neon-green" />,
+    80→    items: ["Papelaria", "Organização"],
+    81→  },
+    82→  {
+    83→    name: "Gift Cards",
+    84→    icon: <Gift className="size-5 text-neon-purple" />,
+    85→    items: ["Todas as Gift Cards"],
+    86→  },
+    87→];
+    88→
+    89→type Locale = "pt" | "en";
+    90→
+    91→interface LocaleOption {
+    92→  code: Locale;
+    93→  flag: string;
+    94→  label: string;
+    95→  currency: string;
+    96→}
+    97→
+    98→const locales: LocaleOption[] = [
+    99→  { code: "pt", flag: "🇵🇹", label: "EUR", currency: "EUR" },
+   100→  { code: "en", flag: "🇬🇧", label: "GBP", currency: "GBP" },
+   101→];
+   102→
+   103→// ──────────────────────────────────────────────
+   104→// Cart Drawer Content
+   105→// ──────────────────────────────────────────────
+   106→
+   107→function CartDrawerContent() {
+   108→  const { items, removeItem, updateQuantity, getSubtotal, getItemCount, closeCart } =
+   109→    useCartStore();
+   110→
+   111→  const subtotal = getSubtotal();
+   112→  const count = getItemCount();
+   113→  const isEmpty = items.length === 0;
+   114→
+   115→  return (
+   116→    <div className="flex h-full flex-col">
+   117→      <DrawerHeader className="border-b border-white/[0.06] px-6 py-4">
+   118→        <div className="flex items-center justify-between">
+   119→          <DrawerTitle className="text-lg font-semibold text-white">
+   120→            Carrinho de Compras
+   121→          </DrawerTitle>
+   122→          <span className="text-sm text-zinc-400">
+   123→            {count} {count === 1 ? "artigo" : "artigos"}
+   124→          </span>
+   125→        </div>
+   126→      </DrawerHeader>
+   127→
+   128→      <div className="flex-1 overflow-y-auto scrollbar-thin px-6 py-4">
+   129→        {isEmpty ? (
+   130→          <div className="flex flex-col items-center justify-center py-16 text-center">
+   131→            <ShoppingCart className="mb-4 size-16 text-zinc-700" />
+   132→            <p className="text-lg font-medium text-zinc-400">
+   133→              O carrinho está vazio
+   134→            </p>
+   135→            <p className="mt-1 text-sm text-zinc-600">
+   136→              Adiciona produtos incríveis ao teu carrinho!
+   137→            </p>
+   138→            <DrawerClose asChild>
+   139→              <Button
+   140→                variant="outline"
+   141→                className="mt-6 rounded-xl border-white/[0.1] text-white hover:bg-white/[0.05]"
+   142→                onClick={closeCart}
+   143→              >
+   144→                Continuar a Comprar
+   145→              </Button>
+   146→            </DrawerClose>
+   147→          </div>
+   148→        ) : (
+   149→          <div className="space-y-4">
+   150→            {items.map((item: CartItem) => (
+   151→              <motion.div
+   152→                key={item.id}
+   153→                layout
+   154→                initial={{ opacity: 0, x: 20 }}
+   155→                animate={{ opacity: 1, x: 0 }}
+   156→                exit={{ opacity: 0, x: -20 }}
+   157→                className="flex gap-4 rounded-2xl bg-white/[0.03] p-3 border border-white/[0.06]"
+   158→              >
+   159→                {/* Product Image */}
+   160→                <div className="relative size-20 flex-shrink-0 overflow-hidden rounded-xl bg-zinc-900">
+   161→                  <img
+   162→                    src={item.image}
+   163→                    alt={item.name}
+   164→                    className="size-full object-cover"
+   165→                  />
+   166→                </div>
+   167→
+   168→                {/* Product Details */}
+   169→                <div className="flex flex-1 flex-col justify-between min-w-0">
+   170→                  <div className="pr-2">
+   171→                    <h4 className="truncate text-sm font-medium text-white">
+   172→                      {item.name}
+   173→                    </h4>
+   174→                    <p className="mt-0.5 text-sm font-semibold text-gradient-ultra">
+   175→                      {subtotal >= 0
+   176→                        ? item.priceEur.toFixed(2)
+   177→                        : "0.00"}{" "}
+   178→                      EUR
+   179→                    </p>
+   180→                  </div>
+   181→
+   182→                  <div className="flex items-center justify-between">
+   183→                    {/* Quantity Controls */}
+   184→                    <div className="flex items-center gap-1">
+   185→                      <button
+   186→                        onClick={() =>
+   187→                          updateQuantity(item.id, item.quantity - 1)
+   188→                        }
+   189→                        className="flex size-8 items-center justify-center rounded-lg border border-white/[0.08] text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+   190→                      >
+   191→                        <Minus className="size-3" />
+   192→                      </button>
+   193→                      <span className="min-w-[2rem] text-center text-sm font-medium text-white">
+   194→                        {item.quantity}
+   195→                      </span>
+   196→                      <button
+   197→                        onClick={() =>
+   198→                          updateQuantity(item.id, item.quantity + 1)
+   199→                        }
+   200→                        className="flex size-8 items-center justify-center rounded-lg border border-white/[0.08] text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+   201→                      >
+   202→                        <Plus className="size-3" />
+   203→                      </button>
+   204→                    </div>
+   205→
+   206→                    {/* Remove Button */}
+   207→                    <button
+   208→                      onClick={() => removeItem(item.id)}
+   209→                      className="flex size-8 items-center justify-center rounded-lg text-zinc-600 transition-colors hover:bg-red-500/10 hover:text-red-400"
+   210→                    >
+   211→                      <Trash2 className="size-3.5" />
+   212→                    </button>
+   213→                  </div>
+   214→                </div>
+   215→              </motion.div>
+   216→            ))}
+   217→          </div>
+   218→        )}
+   219→      </div>
+   220→
+   221→      {/* Footer */}
+   222→      {!isEmpty && (
+   223→        <DrawerFooter className="border-t border-white/[0.06] px-6 py-4 gap-3">
+   224→          <div className="flex items-center justify-between">
+   225→            <span className="text-sm text-zinc-400">Subtotal</span>
+   226→            <span className="text-lg font-bold text-white">
+   227→              {subtotal.toFixed(2)} EUR
+   228→            </span>
+   229→          </div>
+   230→          <p className="text-xs text-zinc-600">
+   231→            Taxas e envio calculados na finalização da compra
+   232→          </p>
+   233→          <Button
+   234→            className="w-full rounded-xl py-5 text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 transition-all hover:scale-[1.02] active:scale-[0.98]"
+   235→          >
+   236→            Finalizar Compra
+   237→          </Button>
+   238→          <DrawerClose asChild>
+   239→            <Button
+   240→              variant="ghost"
+   241→              className="w-full text-zinc-400 hover:text-white"
+   242→              onClick={closeCart}
+   243→            >
+   244→              Continuar a Comprar
+   245→            </Button>
+   246→          </DrawerClose>
+   247→        </DrawerFooter>
+   248→      )}
+   249→    </div>
+   250→  );
+   251→}
+   252→
+   253→// ──────────────────────────────────────────────
+   254→// Mega Menu
+   255→// ──────────────────────────────────────────────
+   256→
+   257→function MegaMenu() {
+   258→  return (
+   259→    <motion.div
+   260→      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+   261→      animate={{ opacity: 1, y: 0, scale: 1 }}
+   262→      exit={{ opacity: 0, y: 8, scale: 0.98 }}
+   263→      transition={{ duration: 0.2, ease: "easeOut" }}
+   264→      className="absolute left-1/2 top-full mt-2 w-[min(90vw,680px)] -translate-x-1/2 bg-zinc-950/95 backdrop-blur-2xl border border-white/[0.08] rounded-3xl shadow-2xl p-6"
+   265→    >
+   266→      <div className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3">
+   267→        {storeCategories.map((category) => (
+   268→          <div key={category.name} className="group">
+   269→            <div className="flex items-center gap-2.5 mb-2.5">
+   270→              <div className="flex size-9 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.06] group-hover:bg-white/[0.08] transition-colors">
+   271→                {category.icon}
+   272→              </div>
+   273→              <h3 className="text-sm font-semibold text-white">
+   274→                {category.name}
+   275→              </h3>
+   276→            </div>
+   277→            <ul className="space-y-1 ml-1">
+   278→              {category.items.map((item) => (
+   279→                <li key={item}>
+   280→                  <Link
+   281→                    href="#"
+   282→                    className="block rounded-lg px-2.5 py-1.5 text-sm text-zinc-400 transition-colors hover:bg-white/[0.04] hover:text-white"
+   283→                  >
+   284→                    {item}
+   285→                  </Link>
+   286→                </li>
+   287→              ))}
+   288→            </ul>
+   289→          </div>
+   290→        ))}
+   291→      </div>
+   292→    </motion.div>
+   293→  );
+   294→}
+   295→
+   296→// ──────────────────────────────────────────────
+   297→// Search Overlay
+   298→// ──────────────────────────────────────────────
+   299→
+   300→function SearchOverlay({
+   301→  isOpen,
+   302→  onClose,
+   303→}: {
+   304→  isOpen: boolean;
+   305→  onClose: () => void;
+   306→}) {
+   307→  const inputRef = useRef<HTMLInputElement>(null);
+   308→
+   309→  useEffect(() => {
+   310→    if (isOpen) {
+   311→      setTimeout(() => inputRef.current?.focus(), 100);
+   312→    }
+   313→  }, [isOpen]);
+   314→
+   315→  return (
+   316→    <AnimatePresence>
+   317→      {isOpen && (
+   318→        <>
+   319→          <motion.div
+   320→            initial={{ opacity: 0 }}
+   321→            animate={{ opacity: 1 }}
+   322→            exit={{ opacity: 0 }}
+   323→            className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm"
+   324→            onClick={onClose}
+   325→          />
+   326→          <motion.div
+   327→            initial={{ opacity: 0, y: -20 }}
+   328→            animate={{ opacity: 1, y: 0 }}
+   329→            exit={{ opacity: 0, y: -20 }}
+   330→            transition={{ duration: 0.2 }}
+   331→            className="fixed inset-x-0 top-20 z-[70] mx-auto w-[calc(100%-2rem)] sm:w-[min(90vw,600px)] px-0"
+   332→          >
+   333→            <div className="flex items-center gap-3 rounded-2xl bg-zinc-900/95 backdrop-blur-xl border border-white/[0.1] px-5 py-4 shadow-2xl">
+   334→              <Search className="size-5 text-zinc-500 flex-shrink-0" />
+   335→              <input
+   336→                ref={inputRef}
+   337→                type="text"
+   338→                placeholder="Pesquisar produtos, categorias..."
+   339→                className="flex-1 bg-transparent text-white placeholder:text-zinc-500 text-base outline-none"
+   340→                onKeyDown={(e) => {
+   341→                  if (e.key === "Escape") onClose();
+   342→                }}
+   343→              />
+   344→              <button
+   345→                onClick={onClose}
+   346→                className="flex size-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-white/[0.05] hover:text-white transition-colors"
+   347→              >
+   348→                <X className="size-4" />
+   349→              </button>
+   350→            </div>
+   351→          </motion.div>
+   352→        </>
+   353→      )}
+   354→    </AnimatePresence>
+   355→  );
+   356→}
+   357→
+   358→// ──────────────────────────────────────────────
+   359→// Mobile Navigation
+   360→// ──────────────────────────────────────────────
+   361→
+   362→function MobileNav({ onClose }: { onClose: () => void }) {
+   363→  const [storeOpen, setStoreOpen] = useState(false);
+   364→
+   365→  return (
+   366→    <nav className="flex flex-col gap-1 px-2 pt-2">
+   367→      {/* Store with collapsible categories */}
+   368→      <div>
+   369→        <button
+   370→          onClick={() => setStoreOpen(!storeOpen)}
+   371→          className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-base font-medium text-white transition-colors hover:bg-white/[0.05]"
+   372→        >
+   373→          <span>Store</span>
+   374→          <motion.div
+   375→            animate={{ rotate: storeOpen ? 180 : 0 }}
+   376→            transition={{ duration: 0.2 }}
+   377→          >
+   378→            <ChevronDown className="size-4 text-zinc-400" />
+   379→          </motion.div>
+   380→        </button>
+   381→        <AnimatePresence>
+   382→          {storeOpen && (
+   383→            <motion.div
+   384→              initial={{ height: 0, opacity: 0 }}
+   385→              animate={{ height: "auto", opacity: 1 }}
+   386→              exit={{ height: 0, opacity: 0 }}
+   387→              transition={{ duration: 0.2 }}
+   388→              className="overflow-hidden"
+   389→            >
+   390→              <div className="ml-4 space-y-0.5 py-1">
+   391→                {storeCategories.map((category) => (
+   392→                  <div key={category.name}>
+   393→                    <div className="flex items-center gap-2.5 px-4 py-2.5">
+   394→                      {category.icon}
+   395→                      <span className="text-sm font-medium text-zinc-300">
+   396→                        {category.name}
+   397→                      </span>
+   398→                    </div>
+   399→                    <div className="ml-7 space-y-0.5">
+   400→                      {category.items.map((item) => (
+   401→                        <Link
+   402→                          key={item}
+   403→                          href="#"
+   404→                          className="block rounded-lg px-4 py-2 text-sm text-zinc-500 transition-colors hover:bg-white/[0.04] hover:text-zinc-300"
+   405→                        >
+   406→                          {item}
+   407→                        </Link>
+   408→                      ))}
+   409→                    </div>
+   410→                  </div>
+   411→                ))}
+   412→              </div>
+   413→            </motion.div>
+   414→          )}
+   415→        </AnimatePresence>
+   416→      </div>
+   417→
+   418→      <Separator className="my-1 bg-white/[0.06]" />
+   419→
+   420→      {/* Simple links */}
+   421→      <Link
+   422→        href="#workflows"
+   423→        onClick={(e) => {
+   424→          e.preventDefault();
+   425→          const el = document.getElementById('workflows');
+   426→          if (el) el.scrollIntoView({ behavior: 'smooth' });
+   427→          onClose();
+   428→        }}
+   429→        className="block rounded-xl px-4 py-3 text-base font-medium text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+   430→      >
+   431→        <span className="inline-flex items-center gap-2">
+   432→          <Workflow className="size-4" />
+   433→          Workflows
+   434→        </span>
+   435→      </Link>
+   436→      <Link
+   437→        href="#"
+   438→        className="block rounded-xl px-4 py-3 text-base font-medium text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+   439→      >
+   440→        Comunidade
+   441→      </Link>
+   442→      <Link
+   443→        href="#"
+   444→        className="block rounded-xl px-4 py-3 text-base font-medium text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+   445→      >
+   446→        Ultra Intel
+   447→        <span className="ml-2 text-xs text-zinc-600">Blog</span>
+   448→      </Link>
+   449→    </nav>
+   450→  );
+   451→}
+   452→
+   453→// ──────────────────────────────────────────────
+   454→// Main Header Component
+   455→// ──────────────────────────────────────────────
+   456→
+   457→export default function Header() {
+   458→  // Cart
+   459→  const { isOpen: cartOpen, openCart, closeCart } = useCartStore();
+   460→  const itemCount = useCartStore((s) => s.getItemCount());
+   461→
+   462→  // Search
+   463→  const [searchOpen, setSearchOpen] = useState(false);
+   464→
+   465→  // Mobile nav
+   466→  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+   467→
+   468→  // Mega menu
+   469→  const [megaMenuOpen, setMegaMenuOpen] = useState(false);
+   470→  const megaMenuTimeout = useRef<NodeJS.Timeout | null>(null);
+   471→
+   472→  // Locale
+   473→  const [localeOpen, setLocaleOpen] = useState(false);
+   474→  const [selectedLocale, setSelectedLocale] = useState<LocaleOption>(
+   475→    locales[0]
+   476→  );
+   477→  const localeRef = useRef<HTMLDivElement>(null);
+   478→
+   479→  // Close locale on outside click
+   480→  useEffect(() => {
+   481→    function handleClickOutside(e: MouseEvent) {
+   482→      if (localeRef.current && !localeRef.current.contains(e.target as Node)) {
+   483→        setLocaleOpen(false);
+   484→      }
+   485→    }
+   486→    document.addEventListener("mousedown", handleClickOutside);
+   487→    return () => document.removeEventListener("mousedown", handleClickOutside);
+   488→  }, []);
+   489→
+   490→  // Close search on Escape
+   491→  useEffect(() => {
+   492→    function handleKeyDown(e: KeyboardEvent) {
+   493→      if (e.key === "Escape" && searchOpen) {
+   494→        setSearchOpen(false);
+   495→      }
+   496→    }
+   497→    document.addEventListener("keydown", handleKeyDown);
+   498→    return () => document.removeEventListener("keydown", handleKeyDown);
+   499→  }, [searchOpen]);
+   500→
+   501→  // Mega menu hover handlers
+   502→  const handleMegaEnter = useCallback(() => {
+   503→    if (megaMenuTimeout.current) clearTimeout(megaMenuTimeout.current);
+   504→    setMegaMenuOpen(true);
+   505→  }, []);
+   506→
+   507→  const handleMegaLeave = useCallback(() => {
+   508→    megaMenuTimeout.current = setTimeout(() => {
+   509→      setMegaMenuOpen(false);
+   510→    }, 150);
+   511→  }, []);
+   512→
+   513→  return (
+   514→    <>
+   515→      <header className="fixed inset-x-0 top-0 z-50">
+   516→        <nav className="bg-black/60 backdrop-blur-xl border-b border-white/[0.06]">
+   517→          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+   518→            {/* ── Left: Logo ── */}
+   519→            <Link href="/" className="flex items-center flex-shrink-0">
+   520→              <Logo size="md" />
+   521→            </Link>
+   522→
+   523→            {/* ── Center: Desktop Nav ── */}
+   524→            <div className="hidden lg:flex items-center gap-1">
+   525→              {/* Store with Mega Menu */}
+   526→              <div
+   527→                className="relative"
+   528→                onMouseEnter={handleMegaEnter}
+   529→                onMouseLeave={handleMegaLeave}
+   530→              >
+   531→                <button
+   532→                  className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium text-zinc-400 transition-colors hover:text-white"
+   533→                  onClick={() => setMegaMenuOpen(!megaMenuOpen)}
+   534→                >
+   535→                  <span>Store</span>
+   536→                  <motion.div
+   537→                    animate={{ rotate: megaMenuOpen ? 180 : 0 }}
+   538→                    transition={{ duration: 0.2 }}
+   539→                  >
+   540→                    <ChevronDown className="size-3.5" />
+   541→                  </motion.div>
+   542→                </button>
+   543→
+   544→                {/* Underline indicator */}
+   545→                {megaMenuOpen && (
+   546→                  <motion.div
+   547→                    layoutId="nav-underline"
+   548→                    className="absolute bottom-0 left-4 right-4 h-0.5 rounded-full bg-gradient-to-r from-purple-500 to-pink-500"
+   549→                  />
+   550→                )}
+   551→
+   552→                {/* Mega Menu Dropdown */}
+   553→                <AnimatePresence>
+   554→                  {megaMenuOpen && (
+   555→                    <div
+   556→                      className="pt-2"
+   557→                      onMouseEnter={handleMegaEnter}
+   558→                      onMouseLeave={handleMegaLeave}
+   559→                    >
+   560→                      <MegaMenu />
+   561→                    </div>
+   562→                  )}
+   563→                </AnimatePresence>
+   564→              </div>
+   565→
+   566→              {/* Workflows Digitais */}
+   567→              <Link
+   568→                href="#workflows"
+   569→                onClick={(e) => {
+   570→                  e.preventDefault();
+   571→                  const el = document.getElementById('workflows');
+   572→                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+   573→                }}
+   574→                className="relative rounded-xl px-4 py-2 text-sm font-medium text-zinc-400 transition-colors hover:text-white group"
+   575→              >
+   576→                <span className="inline-flex items-center gap-1.5">
+   577→                  <Workflow className="size-4" />
+   578→                  Workflows
+   579→                </span>
+   580→                <span className="absolute bottom-0 left-4 right-4 h-0.5 scale-x-0 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 transition-transform group-hover:scale-x-100" />
+   581→              </Link>
+   582→
+   583→              {/* Comunidade */}
+   584→              <Link
+   585→                href="#"
+   586→                className="relative rounded-xl px-4 py-2 text-sm font-medium text-zinc-400 transition-colors hover:text-white group"
+   587→              >
+   588→                <span>Comunidade</span>
+   589→                <span className="absolute bottom-0 left-4 right-4 h-0.5 scale-x-0 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 transition-transform group-hover:scale-x-100" />
+   590→              </Link>
+   591→
+   592→              {/* Ultra Intel (Blog) */}
+   593→              <Link
+   594→                href="#"
+   595→                className="relative rounded-xl px-4 py-2 text-sm font-medium text-zinc-400 transition-colors hover:text-white group"
+   596→              >
+   597→                <span>Ultra Intel</span>
+   598→                <span className="ml-1.5 rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-zinc-500 uppercase">
+   599→                  Blog
+   600→                </span>
+   601→                <span className="absolute bottom-0 left-4 right-4 h-0.5 scale-x-0 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 transition-transform group-hover:scale-x-100" />
+   602→              </Link>
+   603→            </div>
+   604→
+   605→            {/* ── Right: Actions ── */}
+   606→            <div className="flex items-center gap-1 sm:gap-2">
+   607→              {/* Search */}
+   608→              <motion.button
+   609→                whileHover={{ scale: 1.05 }}
+   610→                whileTap={{ scale: 0.95 }}
+   611→                onClick={() => setSearchOpen(true)}
+   612→                className="flex size-10 items-center justify-center rounded-xl text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+   613→                aria-label="Pesquisar"
+   614→              >
+   615→                <Search className="size-[18px]" />
+   616→              </motion.button>
+   617→
+   618→              {/* Locale Selector */}
+   619→              <div ref={localeRef} className="relative hidden sm:block">
+   620→                <motion.button
+   621→                  whileHover={{ scale: 1.05 }}
+   622→                  whileTap={{ scale: 0.95 }}
+   623→                  onClick={() => setLocaleOpen(!localeOpen)}
+   624→                  className="flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+   625→                  aria-label="Selecionar idioma e moeda"
+   626→                >
+   627→                  <Globe className="size-[18px]" />
+   628→                  <span className="text-xs font-medium">
+   629→                    {selectedLocale.flag} {selectedLocale.label}
+   630→                  </span>
+   631→                </motion.button>
+   632→
+   633→                <AnimatePresence>
+   634→                  {localeOpen && (
+   635→                    <motion.div
+   636→                      initial={{ opacity: 0, y: 4, scale: 0.95 }}
+   637→                      animate={{ opacity: 1, y: 0, scale: 1 }}
+   638→                      exit={{ opacity: 0, y: 4, scale: 0.95 }}
+   639→                      transition={{ duration: 0.15 }}
+   640→                      className="absolute right-0 top-full mt-2 w-40 rounded-2xl bg-zinc-900/95 backdrop-blur-2xl border border-white/[0.08] shadow-2xl p-1.5 overflow-hidden"
+   641→                    >
+   642→                      {locales.map((loc) => (
+   643→                        <button
+   644→                          key={loc.code}
+   645→                          onClick={() => {
+   646→                            setSelectedLocale(loc);
+   647→                            setLocaleOpen(false);
+   648→                          }}
+   649→                          className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+   650→                            selectedLocale.code === loc.code
+   651→                              ? "bg-white/[0.06] text-white"
+   652→                              : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"
+   653→                          }`}
+   654→                        >
+   655→                          <span className="text-base">{loc.flag}</span>
+   656→                          <span className="font-medium">{loc.label}</span>
+   657→                          <span className="text-xs text-zinc-600">
+   658→                            {loc.currency}
+   659→                          </span>
+   660→                        </button>
+   661→                      ))}
+   662→                    </motion.div>
+   663→                  )}
+   664→                </AnimatePresence>
+   665→              </div>
+   666→
+   667→              {/* Cart Button */}
+   668→              <motion.button
+   669→                whileHover={{ scale: 1.05 }}
+   670→                whileTap={{ scale: 0.95 }}
+   671→                onClick={openCart}
+   672→                className="relative flex size-10 items-center justify-center rounded-xl text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+   673→                aria-label="Carrinho de compras"
+   674→              >
+   675→                <ShoppingCart className="size-[18px]" />
+   676→                {itemCount > 0 && (
+   677→                  <motion.span
+   678→                    key={itemCount}
+   679→                    initial={{ scale: 0.5 }}
+   680→                    animate={{ scale: 1 }}
+   681→                    className="absolute -top-0.5 -right-0.5 flex size-[18px] items-center justify-center rounded-full bg-purple-500 text-[10px] font-bold text-white ring-2 ring-black"
+   682→                  >
+   683→                    {itemCount > 9 ? "9+" : itemCount}
+   684→                  </motion.span>
+   685→                )}
+   686→              </motion.button>
+   687→
+   688→              {/* Mobile Menu Trigger */}
+   689→              <div className="lg:hidden">
+   690→                <Sheet
+   691→                  open={mobileNavOpen}
+   692→                  onOpenChange={setMobileNavOpen}
+   693→                >
+   694→                  <SheetTrigger asChild>
+   695→                    <motion.button
+   696→                      whileHover={{ scale: 1.05 }}
+   697→                      whileTap={{ scale: 0.95 }}
+   698→                      className="flex size-10 items-center justify-center rounded-xl text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+   699→                      aria-label="Menu de navegação"
+   700→                    >
+   701→                      <Menu className="size-5" />
+   702→                    </motion.button>
+   703→                  </SheetTrigger>
+   704→                  <SheetContent
+   705→                    side="left"
+   706→                    className="w-[280px] sm:w-[320px] md:w-[360px] bg-zinc-950/98 backdrop-blur-2xl border-r border-white/[0.06] p-0"
+   707→                  >
+   708→                    <SheetHeader className="px-6 pt-6 pb-2">
+   709→                      <SheetTitle asChild>
+   710→                        <Logo size="md" />
+   711→                      </SheetTitle>
+   712→                    </SheetHeader>
+   713→                    <MobileNav onClose={() => setMobileNavOpen(false)} />
+   714→                  </SheetContent>
+   715→                </Sheet>
+   716→              </div>
+   717→            </div>
+   718→          </div>
+   719→        </nav>
+   720→      </header>
+   721→
+   722→      {/* Search Overlay */}
+   723→      <SearchOverlay
+   724→        isOpen={searchOpen}
+   725→        onClose={() => setSearchOpen(false)}
+   726→      />
+   727→
+   728→      {/* Cart Drawer */}
+   729→      <Drawer open={cartOpen} onOpenChange={(open) => !open && closeCart()}>
+   730→        <DrawerContent
+   731→          direction="right"
+   732→          className="top-0 bottom-0 right-0 left-auto h-full w-[min(90vw,420px)] max-w-none rounded-none border-l border-white/[0.06] bg-zinc-950/98 backdrop-blur-2xl"
+   733→          style={{
+   734→            marginTop: 0,
+   735→            marginBottom: 0,
+   736→            maxHeight: "100vh",
+   737→            borderRadius: 0,
+   738→          }}
+   739→        >
+   740→          <CartDrawerContent />
+   741→        </DrawerContent>
+   742→      </Drawer>
+   743→
+   744→    </>
+   745→  );
+   746→}
+   747→

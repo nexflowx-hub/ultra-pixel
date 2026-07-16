@@ -1,0 +1,627 @@
+     1→     1→---
+     2→     2→Task ID: 2 (Footer Update)
+     3→     3→Agent: full-stack-developer
+     4→     4→Task: Update Footer with real company data, payment SVGs, Livro de Reclamações badge, and correct links
+     5→     5→
+     6→     6→Work Log:
+     7→     7→- **Updated `/src/components/store/Footer.tsx`** — replaced all placeholder data with real company information
+     8→     8→  - **Company Data**: Replaced "UltraPixel Digital Services, Lda." with "Greenpocket, Unipessoal Lda", NIF with "NIPC: PT516259342", address with "Estrada do Cardal, Nº 21, Rdc, 3560-133 Sátão, Viseu"
+     9→     9→  - **Payment Method Logos**: Replaced text-based payment badges (`Visa`, `Mastercard`, `MB Way`, `PayPal`) with 6 actual SVG images using Next.js `Image` component — Visa, Mastercard, MB WAY, Apple Pay, Bizum, PIX from `/public/images/payments/`. Each in a 48x32 rounded glass container with `opacity-70 hover:opacity-100` transition
+    10→    10→  - **Livro de Reclamações Badge**: Created inline `LivroReclamacoesBadge` SVG component with gradient-stroked book icon (purple→pink→cyan gradient via `linearGradient`), page lines, pencil mark, gradient text label, "livroreclamacoes.pt" subtitle, and ExternalLink icon. Links to `https://www.livroreclamacoes.pt/Inicio`. Placed in the Legal column between legal links and RAL info
+    11→    11→  - **Support Links**: Updated all 6 links to use actual page routes (`/faq`, `/envios`, `/devolucoes`, `/garantia`, `/resolucao`, `/contacto`) with `Link` from `next/link` for internal navigation
+    12→    12→  - **Legal Links**: Updated 3 internal links to use `Link` from `next/link` (`/privacidade`, `/termos`, `/cookies`). Updated Livro de Reclamações external URL to `https://www.livroreclamacoes.pt/Inicio`. Removed "Entidades RAL" link (kept RAL info block). External links use `<a>` with `target="_blank"` and `rel="noopener noreferrer"`
+    13→    13→  - **Copyright**: Kept existing line, added second line "Greenpocket, Unipessoal Lda | NIPC: PT516259342" in smaller text-[10px]
+    14→    14→  - **Imports**: Added `Image` from `next/image`, `Link` from `next/link`. Removed `CreditCard` icon import (no longer needed for text badges)
+    15→    15→- ESLint: 0 errors
+    16→    16→- Pre-existing TypeScript errors in 8 other files (unchanged, unrelated to this task)
+    17→    17→
+    18→    18→Stage Summary:
+    19→    19→- Footer updated with all real company data (Greenpocket, Unipessoal Lda, NIPC PT516259342, Sátão address)
+    20→    20→- Payment methods now use 6 SVG logo images (Visa, Mastercard, MB WAY, Apple Pay, Bizum, PIX) with hover opacity
+    21→    21→- Livro de Reclamações inline SVG badge with neon gradient colors integrated into Legal column
+    22→    22→- All support and legal links use proper Next.js Link for internal routes, `<a>` for external
+    23→    23→- Sticky footer (mt-auto), dark glass morphism theme, and responsive layout maintained
+    24→    24→
+    25→    25→---
+    26→    26→Task ID: 4 (Hero Redesign)
+    27→    27→Agent: fullstack-developer
+    28→    28→Task: Redesign Hero section with Corsair-inspired product-focused layout
+    29→    29→
+    30→    30→Work Log:
+    31→    31→- **Complete rewrite of `/src/components/store/Hero.tsx`** — replaced abstract holographic showcase with product-focused Corsair-inspired design
+    32→    32→  - **Removed**: HolographicShowcase component (3D rotating rings, orbiting glass cards, neon orbit dots, scan line, grid floor) and all 12 associated CSS keyframes (ringRotateY, orbitSlow/Medium/Fast, pulseGlow, scanLine, neonOrbit1-4, gridFloor)
+    33→    33→  - **Kept**: particleDrift and ambientPulse1/2 keyframes (still used by background effects), particle field (24 animated dots), hero-bg.png background image, bottom gradient fade
+    34→    34→
+    35→    35→  - **Left Column (60% = 3/5)**:
+    36→    36→    - Retained: Sparkles badge pill, text-gradient-ultra title, subtitle, gradient "Explorar Store" CTA + glass outline "Saiba Mais" CTA
+    37→    37→    - **Added**: Category badges row below CTAs — 3 pill badges: "🎮 Gaming", "💻 PC Store", "🎧 Periféricos" with glass background, hover border glow
+    38→    38→    - Retained: Stats row (+2.500 Produtos / Envio 24h / Garantia 3 Anos)
+    39→    39→    - All items use Framer Motion staggered entrance (containerVariants + itemVariants)
+    40→    40→
+    41→    41→  - **Right Column (40% = 2/5) — ProductShowcase component**:
+    42→    42→    - Shows 3 featured gaming products: DualSense Edge (Sony), HyperX Cloud III Wireless (HyperX), PlayStation 5 Pro (Sony)
+    43→    43→    - Products sourced from `productsByCategory.gaming` filtered by "destaque" tag
+    44→    44→    - Each product displays: large image (next/image, 320x320), product name, gradient price (text-gradient-ultra), original price with strikethrough, star rating with review count, brand badge overlay
+    45→    45→    - Glass card container with per-product accent glow (purple/red/violet), inner glow at top, corner accent marks
+    46→    46→    - Auto-rotation every 5 seconds via `useEffect` + `setInterval`
+    47→    47→    - Pause on hover via `useRef<boolean>` (isPausedRef)
+    48→    48→    - Crossfade animation: Framer Motion AnimatePresence with opacity + y-offset + scale (productVariants: enter/center/exit)
+    49→    49→    - Clickable dot indicators at bottom — active dot expands to 28px width with gradient fill and glow, inactive dots are 8px circles
+    50→    50→    - Manual dot click resets the auto-rotation timer
+    51→    51→
+    52→    52→  - **MobileProductStrip component** (mobile fallback):
+    53→    53→    - Horizontal scrollable strip of compact product cards (140px wide each)
+    54→    54→    - Shows product image, name (line-clamp-2), and gradient price
+    55→    55→    - Only visible on screens below lg breakpoint (`mt-8 lg:hidden`)
+    56→    56→    - Uses scrollbar-hide utility for clean appearance
+    57→    57→
+    58→    58→  - **TechMeshBackground component**:
+    59→    59→    - Subtle animated mesh/grid pattern (Corsair-style tech background)
+    60→    60→    - Two overlapping CSS grids: primary (60px, purple, scrolling at 20s) + secondary (80px, cyan, counter-scrolling at 30s)
+    61→    61→    - Diagonal accent lines via repeating-linear-gradient(45deg)
+    62→    62→    - Overall opacity: 0.04 for subtlety
+    63→    63→
+    64→    64→  - **Background enhancements**:
+    65→    65→    - More dramatic gradient overlay: 5% opacity at edges → 40% at middle → full at bottom
+    66→    66→    - Radial side vignette for depth focus on left text area
+    67→    67→    - Larger blurred gradient orb (600px) behind text (purple→magenta→cyan)
+    68→    68→    - Secondary accent orb (400px) behind product showcase with ambient pulse animation
+    69→    69→
+    70→    70→  - **New CSS keyframes added**: meshScroll (60px translation), meshScrollSlow (40px translation reverse)
+    71→    71→  - **Removed unused imports**: no more neonDots data array
+    72→    72→  - **New imports added**: `useState`, `useEffect`, `useRef`, `useCallback` from React; `AnimatePresence` from Framer Motion; `Image` from next/image; `productsByCategory`, `formatPrice` from product data
+    73→    73→  - Fixed Framer Motion type error: cast ease tuple `[0.22, 1, 0.36, 1] as [number, number, number, number]`
+    74→    74→
+    75→    75→- **Responsive behavior**:
+    76→    76→  - Desktop (lg+): 3/5 + 2/5 grid split, full ProductShowcase visible
+    77→    77→  - Tablet (md): Right column hidden (`hidden lg:flex`), mobile product strip shows
+    78→    78→  - Mobile: Single column, MobileProductStrip with horizontal scroll below text content
+    79→    79→
+    80→    80→- **TypeScript**: 0 new errors in Hero.tsx (pre-existing errors in 8 other files unchanged)
+    81→    81→- **Build**: `next build` compiles successfully (Turbopack, 6.2s compile)
+    82→    82→
+    83→    83→Stage Summary:
+    84→    84→- Hero section completely redesigned from abstract holographic concept to product-focused Corsair-inspired layout
+    85→    85→- Rotating product showcase with 3 featured gaming products, crossfade animations, clickable dot indicators, hover-to-pause
+    86→    86→- Tech mesh grid background pattern adds Corsair-style tech aesthetic
+    87→    87→- Category badges, mobile product strip, and enhanced background effects for more polished feel
+    88→    88→- All existing left-column content preserved and polished
+    89→    89→- Component remains 'use client', uses Framer Motion for all animations, zero external image dependencies
+    90→    90→
+    91→    91→---
+    92→    92→Task ID: 6
+    93→    93→Agent: fullstack-developer
+    94→    94→Task: Improve ProductCard hover effects with Corsair-inspired enhancements
+    95→    95→
+    96→    96→Work Log:
+    97→    97→- Updated `/src/components/store/ProductCard.tsx` — 6 major hover effect enhancements
+    98→    98→  - **Image zoom**: Changed `scale-110` to `scale-[1.12]` with `duration-700 ease-out` (was `duration-500`)
+    99→    99→  - **Quick Features overlay**: First 3 features from `product.features` shown as tiny pills (text-[9px]) with semi-transparent accent-colored background at bottom of image area; only visible on hover (opacity-0 → group-hover:opacity-100 + translateY transition)
+   100→   100→  - **Better "Add to Cart" button**: Replaced full-image overlay with slide-up button from bottom of image area using `translate-y-full group-hover:translate-y-0`; full-width at bottom with gradient background, Plus icon, rounded-t-xl top corners, elevated shadow
+   101→   101→  - **Price highlight**: Added neon text-shadow glow on price when card is hovered — per-accent-color glow using Tailwind arbitrary property `[text-shadow:0_0_10px_rgba(...)]` with smooth 300ms transition
+   102→   102→  - **Staggered entrance animation**: Added `index` prop (default 0) to ProductCard signature; Framer Motion initial/animate now includes `delay: index * 0.05` for staggered card entrance
+   103→   103→  - **"Destaque" badge**: Products with "destaque" tag now show a small amber badge with ⭐ star icon in the top-right corner (coexists with discount badge in top-left)
+   104→   104→- Extended `colorMap` with `priceGlow` and `featureBg` entries for each accent color
+   105→   105→- Updated `/src/components/store/BentoGrid.tsx` to pass `index` prop
+   106→   106→  - MiniStore carousel: `products.map((product, i) => <ProductCard ... index={i} />)`
+   107→   107→  - FeaturedStrip: `featuredProducts.map((product, i) => ...)` with `delay: i * 0.08` on wrapper motion.div
+   108→   108→- ESLint: 0 errors on both modified files
+   109→   109→- Pre-existing TypeScript errors in 8 other files (unchanged, unrelated to this task)
+   110→   110→
+   111→   111→Stage Summary:
+   112→   112→- ProductCard now has premium Corsair-inspired hover effects: smooth 1.12x zoom, sliding add-to-cart button, feature pills overlay, neon price glow, staggered entrance, and destaque badge
+   113→   113→- All existing functionality preserved: cart integration, star ratings, tags, discount badges, accent color theming
+   114→   114→- BentoGrid updated to pass index for staggered animations
+   115→   115→
+   116→   116→---
+   117→   117→Task ID: 2+3
+   118→   118→Agent: fullstack-developer
+   119→   119→Task: Create UP Logo Component + Promo Marquee Banner
+   120→   120→
+   121→   121→Work Log:
+   122→   122→- Created `/home/z/my-project/src/components/store/Logo.tsx` — reusable "UP" logo component
+   123→   123→  - Displays "UP" in bold stylized letters with per-letter gradient glow effects
+   124→   124→  - "U" has purple glow (linear-gradient #c084fc→#a855f7→#9333ea) with drop-shadow
+   125→   125→  - "P" has magenta/cyan glow (linear-gradient #ec4899→#f472b6→#06b6d4) with drop-shadow
+   126→   126→  - ".digital" in smaller text using existing text-gradient-ultra utility (opacity-90)
+   127→   127→  - Accepts `size?: "sm" | "md" | "lg"` prop with full responsive config per size
+   128→   128→  - sm: text-xl/xs, md: text-lg sm:text-xl/xs sm:text-sm, lg: text-3xl sm:text-4xl md:text-5xl with tighter tracking
+   129→   129→  - No images used — purely styled text with inline gradient + Tailwind classes
+   130→   130→- Updated `/home/z/my-project/src/components/store/Header.tsx` — replaced logo markup with Logo component
+   131→   131→  - Imported Logo from @/components/store/Logo
+   132→   132→  - Desktop header logo: replaced two `<span>` elements with `<Logo size="md" />`
+   133→   133→  - Mobile sheet header logo: replaced two `<span>` elements inside SheetTitle with `<Logo size="md" />` using `asChild` prop
+   134→   134→  - Removed redundant `<div className="h-16" />` spacer (consolidated into page layout)
+   135→   135→- Created `/home/z/my-project/src/components/store/PromoBanner.tsx` — promotional marquee banner
+   136→   136→  - Fixed positioning below header (top-16, z-40, h-8)
+   137→   137→  - Background: bg-black/40 backdrop-blur-md with subtle purple-to-pink gradient overlay
+   138→   138→  - 5 Portuguese promotional messages scrolling horizontally in infinite loop:
+   139→   139→    - 🔥 Envio em 24h em Portugal Continental
+   140→   140→    - ⚡ Até 3 Anos de Garantia em todos os produtos
+   141→   141→    - 🛡️ Compra 100% Segura — Pagamento Encriptado
+   142→   142→    - 🎁 Novidades todas as semanas — Fica atento!
+   143→   143→    - 💬 Suporte 24/7 via AI Chat
+   144→   144→  - Messages separated by "•" bullet (text-zinc-700)
+   145→   145→  - Text styling: text-xs text-zinc-400 with accent words after "—" highlighted in text-zinc-200
+   146→   146→  - Edge fade masks (w-16) on left/right for smooth scroll appearance
+   147→   147→  - Bottom separator: h-px gradient line (from-transparent via-purple-500/30 to-transparent)
+   148→   148→  - Messages tripled (15 total) for seamless CSS animation loop
+   149→   149→- Updated `/home/z/my-project/src/app/globals.css` — added marquee keyframe animation
+   150→   150→  - @keyframes marquee: translateX(0) → translateX(-33.333%) for seamless 3x content loop
+   151→   151→  - .animate-marquee: 45s linear infinite animation
+   152→   152→- Updated `/home/z/my-project/src/app/page.tsx` — integrated PromoBanner into page layout
+   153→   153→  - Imported PromoBanner, rendered after Header
+   154→   154→  - Added consolidated h-24 spacer for fixed header (h-16) + promo banner (h-8)
+   155→   155→- Build: compiled successfully with 0 errors
+   156→   156→
+   157→   157→Stage Summary:
+   158→   158→- UP Logo: reusable component with per-letter gradient glow, 3 sizes, used in both desktop and mobile headers
+   159→   159→- Promo Banner: CSS-only infinite marquee with 5 PT promotional messages, fixed below header with glass effect
+   160→   160→- Both components are mobile-responsive and consistent with project design system
+   161→   161→
+   162→   162→---
+   163→   163→Task ID: 5 (Trust Section)
+   164→   164→Agent: fullstack-developer
+   165→   165→Task: Create TrustSection component — "Why Buy from UltraPixel" section
+   166→   166→
+   167→   167→Work Log:
+   168→   168→- Created `/home/z/my-project/src/components/store/TrustSection.tsx` — trust/reassurance section
+   169→   169→  - 4 trust items in responsive grid (1 col mobile, 2 col sm, 4 col lg): Envio Expresso, Garantia Alargada, Pagamento Seguro, Suporte 24/7
+   170→   170→  - Each item is a glass card (rounded-2xl) with: colored icon circle (40x40), white title (font-semibold), zinc-500 description (text-sm)
+   171→   171→  - Icons from lucide-react: Truck (neon-purple), Shield (neon-cyan), Lock (neon-magenta/pink), Headphones (neon-green)
+   172→   172→  - Hover effects: border glow per accent color, colored shadow, slight scale+lift (whileHover scale 1.03, y -4)
+   173→   173→  - Framer Motion animations: staggered entrance from bottom (0.12s stagger), cubic-bezier easing, whileInView with once:true
+   174→   174→  - Section header: "CONFIANÇA" mono label, "Porquê comprar na UltraPixel?" bold title, "A tua confiança é a nossa prioridade" subtitle
+   175→   175→  - Gradient separator line at top (purple, from-transparent via-purple-500/40 to-transparent)
+   176→   176→  - Each card has background gradient orb + top accent line that fades in on hover
+   177→   177→  - Proper spacing: py-16 md:py-24, max-w-7xl mx-auto, px-4 md:px-6 lg:px-8
+   178→   178→- ESLint: 0 errors
+   179→   179→- Fixed Framer Motion ease type (cast to [number, number, number, number] tuple)
+   180→   180→
+   181→   181→Stage Summary:
+   182→   182→- TrustSection component fully implemented with glass cards, neon accent colors, hover effects, and staggered Framer Motion entrance animations
+   183→   183→- Consistent with project design system (glass utility, neon colors, mono labels, gradient separators)
+   184→   184→
+   185→   185→---
+   186→   186→Task ID: 4-5
+   187→   187→Agent: full-stack-developer
+   188→   188→Task: Build AI Chatbot Widget and Creative Splash Screen
+   189→   189→
+   190→   190→Work Log:
+   191→   191→- Created `/home/z/my-project/mini-services/chat-service/package.json` with dependencies (express, socket.io, z-ai-web-dev-sdk, typescript)
+   192→   192→- Created `/home/z/my-project/mini-services/chat-service/index.ts` — Socket.io + Express mini-service on port 3003
+   193→   193→  - Initializes `z-ai-web-dev-sdk` via `ZAI.create()` on startup
+   194→   194→  - System prompt configured for UltraPixel AI (e-commerce assistant, Portuguese EU)
+   195→   195→  - Sends welcome message on connection: "Olá! 👋 Sou o assistente UltraPixel..."
+   196→   196→  - Handles `chat_message` events with per-socket conversation history
+   197→   197→  - Uses LLM completions to generate AI responses
+   198→   198→  - Error handling for AI failures and unavailable service
+   199→   199→  - Graceful shutdown support (SIGTERM/SIGINT)
+   200→   200→- Installed `socket.io-client` in main project for frontend WebSocket connection
+   201→   201→- Created `/home/z/my-project/src/components/store/ChatWidget.tsx` — floating AI chat widget
+   202→   202→  - Floating button (bottom-right, purple→pink gradient) with MessageCircle/X icon toggle
+   203→   203→  - Chat panel: glass morphism design, 380px wide, 500px max height
+   204→   204→  - Header: Sparkles logo, "UltraPixel AI" text, green/red online status dot, close button
+   205→   205→  - Messages area: scrollable with scrollbar-thin, user msgs on right (purple gradient), AI msgs on left (glass bg)
+   206→   206→  - TypingIndicator component: 3 bouncing purple dots animation
+   207→   207→  - Input bar: text input + gradient send button, Enter key support
+   208→   208→  - Socket.io connection via `io("/?XTransformPort=3003")` with reconnection
+   209→   209→  - Session-persistent message history via useState array
+   210→   210→  - Framer Motion animations: panel slide-up/scale, message fade-in, icon rotation
+   211→   211→  - Mobile responsive: full width, 70vh height on small screens
+   212→   212→  - Lucide icons: MessageCircle, Send, X, Bot, Sparkles
+   213→   213→- Created `/home/z/my-project/src/components/store/SplashLoader.tsx` — creative loading screen
+   214→   214→  - Full-screen overlay with #050505 background, z-[100]
+   215→   215→  - Phase 1 (0-1.5s): "U" slides from left, "P" slides from right with spring physics, purple glow pulse behind
+   216→   216→  - Phase 2 (1.5-2.5s): Two expanding rings (border-purple-500) scale from 0 to 3x with fade-out
+   217→   217→  - Phase 3 (2.5-3.5s): ".digital" text fades in below logo with text-gradient-ultra styling
+   218→   218→  - Phase 4 (3.5-4s): Entire splash fades out and slides up, revealing main site
+   219→   219→  - Particle system: 24 floating dots drifting upward with varied sizes, speeds, delays, and opacities
+   220→   220→  - Subtle underline glow between logo and text
+   221→   221→  - All animations via Framer Motion (AnimatePresence, spring transitions, stagger)
+   222→   222→  - Calls `onComplete()` callback after animation sequence
+   223→   223→- Created `/home/z/my-project/src/components/store/SplashWrapper.tsx` — hydration-safe wrapper
+   224→   224→  - Uses `useSyncExternalStore` for both mounted detection and splash phase (avoids setState-in-effect lint rule)
+   225→   225→  - External store pattern for splash phase: idle → splash → content
+   226→   226→  - Only shows splash on first visit per session (sessionStorage flag)
+   227→   227→  - Fades in main content after splash completes
+   228→   228→  - Returns null during SSR to prevent hydration mismatch
+   229→   229→- Updated `/home/z/my-project/src/app/layout.tsx`
+   230→   230→  - Imported SplashWrapper wrapping children
+   231→   231→  - Imported ChatWidget rendered after children (globally accessible)
+   232→   232→- Fixed pre-existing lint error in ContentSection.tsx (missing `>` on div tag)
+   233→   233→- ESLint: 0 errors
+   234→   234→- Dev server: compiles successfully
+   235→   235→
+   236→   236→Stage Summary:
+   237→   237→- AI Chatbot: full-stack Socket.io chat widget with LLM-powered assistant (z-ai-web-dev-sdk)
+   238→   238→- Splash Screen: 4-phase animated loading sequence with particle effects and glow rings
+   239→   239→- Both features are mobile-responsive and use Framer Motion for animations
+   240→   240→- Splash uses external store pattern to avoid React strict effect rules
+   241→   241→
+   242→   242→---
+   243→   243→Task ID: 3-6-7
+   244→   244→Agent: full-stack-developer
+   245→   245→Task: Redesign Hero section, optimize responsive design, improve SEO
+   246→   246→
+   247→   247→Work Log:
+   248→   248→- **Hero.tsx — Complete rewrite with "Holographic Product Reveal" concept**
+   249→   249→  - Background: `/images/hero/hero-bg.png` as subtle background (object-cover, opacity-20), gradient overlay from #050505 to transparent
+   250→   250→  - Animated particle field: 24 CSS-animated dots drifting upward with varied colors (purple/cyan/pink/white), sizes, durations, and delays
+   251→   251→  - Large blurred gradient orb (purple→cyan) positioned behind text on desktop
+   252→   252→  - Left Column (60%): Badge with Sparkles icon, "text-gradient-ultra" title, subtitle, gradient "Explorar Store" CTA + glass outline "Saiba Mais" CTA, monospaced stats row (+2.500 Produtos / Envio 24h / Garantia 3 Anos)
+   253→   253→  - Right Column (40%): HolographicShowcase component with:
+   254→   254→    - Central rounded-3xl glass viewport card (aspect-square, max-w-[380px])
+   255→   255→    - 3D rotating ring (border-only, perspective: 1000px, rotateY animation at 12s) with a secondary counter-rotating ring
+   256→   256→    - 3 floating product silhouette glass cards orbiting at different speeds (15s, 10s, 8s) with gradient borders (purple/cyan/pink)
+   257→   257→    - Pulsing center glow dot (purple→cyan gradient animation, 3s cycle)
+   258→   258→    - Holographic grid floor with perspective-transformed horizontal lines + vertical lines
+   259→   259→    - 10 surrounding neon orbit dots in different colors (purple/cyan/pink/orange/green) with varying orbit paths and durations
+   260→   260→    - Scan line effect: horizontal gradient line sweeping vertically every 3 seconds
+   261→   261→    - 3 ambient glow circles behind card with pulsing animations
+   262→   262→    - Corner accent marks in different neon colors
+   263→   263→  - All continuous animations use CSS @keyframes (particleDrift, ringRotateY, orbitSlow/Medium/Fast, pulseGlow, scanLine, ambientPulse, neonOrbit1-4, gridFloor)
+   264→   264→  - Framer Motion used only for entrance animations (staggered fade + slide-up)
+   265→   265→  - Responsive: right column hidden on mobile (`hidden md:flex`), full 3/5 + 2/5 split on lg+
+   266→   266→
+   267→   267→- **Responsive optimization pass — targeted fixes**
+   268→   268→  - BentoGrid.tsx: Added `w-full overflow-hidden` to section, reduced gap to `gap-3 sm:gap-4`, added `lg:px-8` padding, added `snap-x snap-mandatory` to carousel
+   269→   269→  - ProductCard.tsx: Changed card width to `w-[180px] sm:w-[220px] md:w-[240px]` (was `w-[220px] sm:w-[240px]`) for < 380px screens
+   270→   270→  - ContentSection.tsx: Forum cards now `min-w-[240px] sm:min-w-[280px]` with `p-4 sm:p-5`, section padding improved, container overflow hidden
+   271→   271→  - Footer.tsx: Bottom bar uses `flex-col sm:flex-row` for proper stacking on mobile, payment methods wrap cleanly
+   272→   272→  - Header.tsx: Mobile Sheet width `w-[280px] sm:w-[320px] md:w-[360px]` for small screens, search overlay uses `w-[calc(100%-2rem)]` on mobile to prevent overflow
+   273→   273→
+   274→   274→- **SEO optimization — layout.tsx**
+   275→   275→  - Added comprehensive metadata: title, description, 17 keywords, authors, creator, publisher
+   276→   276→  - Full robots configuration with googleBot directives (max-video-preview, max-image-preview, max-snippet)
+   277→   277→  - Complete OpenGraph with type, locale (pt_PT), url, siteName, title, description, image (1152x864)
+   278→   278→  - Twitter card with summary_large_image
+   279→   279→  - Canonical URL and metadataBase set
+   280→   280→  - JSON-LD structured data (OnlineStore schema) with: name, url, logo, description, address (PostalAddress), telephone, email, priceRange, currenciesAccepted, paymentAccepted, shippingDetails (OfferShippingDetails with ShippingDeliveryTime)
+   281→   281→  - JSON-LD injected via `<script type="application/ld+json">` in `<head>`
+   282→   282→
+   283→   283→Stage Summary:
+   284→   284→- Hero section completely redesigned with holographic product showcase animation using CSS keyframes for performance
+   285→   285→- All 5 components received targeted responsive fixes for small screens
+   286→   286→- SEO fully optimized with rich metadata, OpenGraph, Twitter cards, and structured data
+   287→   287→- Pre-existing lint error in SplashWrapper.tsx (not related to this task)
+   288→   288→- Dev server compiles and serves successfully (200 OK)
+   289→   289→
+   290→   290→---
+   291→   291→Task ID: 3
+   292→   292→Agent: full-stack-developer
+   293→   293→Task: Build Header component for UltraPixel.digital
+   294→   294→
+   295→   295→Work Log:
+   296→   296→- Created `/home/z/my-project/src/components/store/Header.tsx` — comprehensive Header component
+   297→   297→- Implemented glass-morphism fixed navbar with `bg-black/60 backdrop-blur-xl border-b border-white/[0.06]` and z-50
+   298→   298→- Built responsive logo: "UltraPixel" in bold white + ".digital" with text-gradient-ultra class
+   299→   299→- Created desktop navigation with 3 links: Store (with mega menu), Comunidade, Ultra Intel (Blog)
+   300→   300→- Built Mega Menu dropdown with 6 product categories (Gaming, Travel Tech, Vibe Tech, PC Store, Office, Gift Cards) using Framer Motion animations, each with colored Lucide icons
+   301→   301→- Implemented search overlay: magnifying glass button opens a fullscreen backdrop-blur overlay with auto-focused input, closable with Escape key or X button
+   302→   302→- Built locale/currency selector dropdown with 🇵🇹 EUR and 🇬🇧 GBP options using outside-click detection
+   303→   303→- Integrated cart button with animated purple badge counter (supports 9+ overflow) using `useCartStore`
+   304→   304→- Built full Cart Drawer (vaul, slide-in from right) with: cart items (image, name, price, quantity +/- controls), remove button, subtotal calculation, empty state with illustration, "Finalizar Compra" gradient button, "Continuar a Comprar" link
+   305→   305→- Mobile responsive: hamburger menu opens a Sheet (Radix dialog) from left with collapsible Store categories and navigation links
+   306→   306→- All interactive elements have 44px minimum touch targets for mobile accessibility
+   307→   307→- Updated `page.tsx` to render the Header component for preview
+   308→   308→- Passed ESLint with zero errors
+   309→   309→
+   310→   310→Stage Summary:
+   311→   311→- Header component with glass-morphism nav, mega menu, search overlay, locale selector, cart drawer, and mobile sheet navigation — all in a single file
+   312→   312→- All features use Framer Motion animations (hover scale, mega menu entrance/exit, cart badge bounce, search overlay transitions)
+   313→   313→- Dark-only theme consistent with project design system (#050505 background, purple gradients, glass utilities)
+   314→   314→
+   315→   315→---
+   316→   316→Task ID: 1
+   317→   317→Agent: lead-engineer
+   318→   318→Task: Project foundation setup
+   319→   319→
+   320→   320→Work Log:
+   321→   321→- Created `.env.local` with Atlas Core Banking integration variables
+   322→   322→- Rewrote `globals.css` with UltraPixel dark theme (background #050505, neon accent colors)
+   323→   323→- Added custom CSS utilities: glass, glass-strong, text-gradient-ultra, glow-purple/magenta/cyan/orange/green, scrollbar-hide/thin, noise-overlay
+   324→   324→- Updated `layout.tsx` with Urbanist (sans) and JetBrains Mono (monospaced) fonts
+   325→   325→- Configured metadata for SEO (title, description, keywords, OpenGraph)
+   326→   326→- Set `html` lang to "pt" and class "dark" for dark-only mode
+   327→   327→
+   328→   328→Stage Summary:
+   329→   329→- Foundation ready with proper fonts, theme, and CSS utilities for all components
+   330→   330→
+   331→   331→---
+   332→   332→Task ID: 2
+   333→   333→Agent: lead-engineer
+   334→   334→Task: Create Zustand cart store and Atlas API service layer
+   335→   335→
+   336→   336→Work Log:
+   337→   337→- Created `/src/store/cart.ts` with Zustand store (persisted to localStorage)
+   338→   338→  - CartItem type with id, name, slug, priceEur, image, quantity
+   339→   339→  - Actions: addItem, removeItem, updateQuantity, clearCart, toggleCart, openCart, closeCart
+   340→   340→  - Getters: getItemCount, getSubtotal
+   341→   341→- Created `/src/lib/api.ts` with Atlas Core Banking API service layer
+   342→   342→  - Types: AtlasProduct, CheckoutSession, CheckoutPayload, WebhookPayload
+   343→   343→  - Methods: fetchProducts, fetchProduct, createCheckoutSession, verifyCheckoutSession
+   344→   344→  - All requests include X-Store-Slug and X-Atlas-Public-Key headers
+   345→   345→
+   346→   346→Stage Summary:
+   347→   347→- Cart state management and API integration layer ready for @Ghost_CA7 to connect Supabase webhooks
+   348→   348→
+   349→   349→---
+   350→   350→Task ID: 4
+   351→   351→Agent: full-stack-developer
+   352→   352→Task: Build Hero section component
+   353→   353→
+   354→   354→Work Log:
+   355→   355→- Created `/src/components/store/Hero.tsx` with full hero section
+   356→   356→- Implemented gradient dot-pattern background overlay
+   357→   357→- Built left column: badge pill, gradient title "O Teu Ecossistema Tecnológico Definitivo.", subtitle, CTA buttons, stats row
+   358→   358→- Built GeometricHeroArt component: floating glass cube with wireframe grid, 6 orbiting neon shapes (purple circle, cyan square, magenta diamond, orange circle, cyan dot, purple dot)
+   359→   359→- Applied rainbow spectrum glow effect with multi-color box-shadows
+   360→   360→- Framer Motion animations: staggered text entrance, continuous floating, orbiting shapes
+   361→   361→- Responsive: single column mobile, 3/5+2/5 split on desktop
+   362→   362→
+   363→   363→Stage Summary:
+   364→   364→- Premium hero section with animated geometric art and gradient typography
+   365→   365→
+   366→   366→---
+   367→   367→Task ID: 5
+   368→   368→Agent: full-stack-developer
+   369→   369→Task: Build Store Bento Grid component
+   370→   370→
+   371→   371→Work Log:
+   372→   372→- Created `/src/components/store/BentoGrid.tsx` with 6 category cards
+   373→   373→- Gaming (Gamepad2, purple glow, +450 badge, 2-col span) and PC Store (Monitor, cyan glow, +320 badge, 2-col span) as featured
+   374→   374→- Travel Tech (Plane, slate/cyan), Vibe Tech (Sparkles, magenta), Office (Briefcase, green)
+   375→   375→- Gift Cards (Gift, orange, pulsing "EM BREVE" badge, dimmed)
+   376→   376→- Each card has glass background, gradient orb, accent line, hover scale, icon animation, arrow reveal
+   377→   377→- Section header with "CATEGORIAS" mono label and gradient separator
+   378→   378→
+   379→   379→Stage Summary:
+   380→   380→- Interactive bento grid with 6 uniquely themed category cards
+   381→   381→
+   382→   382→---
+   383→   383→Task ID: 6-7
+   384→   384→Agent: full-stack-developer
+   385→   385→Task: Build Content Section and Footer
+   386→   386→
+   387→   387→Work Log:
+   388→   388→- Created `/src/components/store/ContentSection.tsx` with Blog & Community section
+   389→   389→  - Forum: 4 horizontal scrollable topic cards with category tags, reply counts, timestamps
+   390→   390→  - Blog: 4 article cards with gradient thumbnails, categories, excerpts, dates
+   391→   391→  - Framer Motion whileInView scroll-triggered animations
+   392→   392→- Created `/src/components/store/Footer.tsx` with institutional PT/EU compliant footer
+   393→   393→  - 4-column layout: Brand + socials, Loja, Suporte, Legal
+   394→   394→  - Livro de Reclamações Digital link to livroreclamacoes.pt
+   395→   395→  - RAL: Centro de Arbitragem de Conflitos de Consumo de Lisboa
+   396→   396→  - Company info: NIF 516 123 456, address, email
+   397→   397→  - Payment badges: Visa, Mastercard, MB Way, PayPal
+   398→   398→  - Copyright 2025
+   399→   399→
+   400→   400→Stage Summary:
+   401→   401→- Content section with forum/blog mockups; Full PT/EU compliance footer
+   402→   402→
+   403→   403→---
+   404→   404→Task ID: 8
+   405→   405→Agent: full-stack-developer
+   406→   406→Task: Build API routes and success page
+   407→   407→
+   408→   408→Work Log:
+   409→   409→- Created `/src/app/api/products/route.ts` — GET proxy to Atlas /products with ?category and ?tag filtering
+   410→   410→- Created `/src/app/api/checkout/route.ts` — POST checkout session creation with item validation
+   411→   411→- Created `/src/app/api/webhooks/atlas/route.ts` — POST webhook handler for payment events (success, failed, pending, refunded, partially_refunded)
+   412→   412→- Created `/src/app/order/success/page.tsx` — Success page reading session_id from URL with Suspense boundary
+   413→   413→
+   414→   414→Stage Summary:
+   415→   415→- Complete API integration layer for Atlas Core Banking headless commerce
+   416→   416→
+   417→   417→---
+   418→   418→Task ID: 9
+   419→   419→Agent: lead-engineer
+   420→   420→Task: Assemble main page and final review
+   421→   421→
+   422→   422→Work Log:
+   423→   423→- Updated `page.tsx` to assemble all components: Header → Hero → BentoGrid → ContentSection → Footer
+   424→   424→- Verified all component exports and imports
+   425→   425→- Added mt-auto to Footer for sticky footer behavior
+   426→   426→- ESLint: 0 errors
+   427→   427→- Dev server: compiles successfully
+   428→   428→
+   429→   429→Stage Summary:
+   430→   430→- Complete UltraPixel.digital MVP assembled and running
+   431→   431→
+   432→   432→---
+   433→   433→Task ID: 10
+   434→   434→Agent: lead-engineer
+   435→   435→Task: Create mini-stores inside Bento Grid cards with real products
+   436→   436→
+   437→   437→Work Log:
+   438→   438→- Performed web research on real products across all 6 categories (Gaming, Travel Tech, Vibe Tech, PC Store, Office, Gift Cards)
+   439→   439→- Created `/src/data/products.ts` with 36 real products, fully typed
+   440→   440→  - Gaming (6): DualSense Edge, Xbox Controller, HyperX Cloud III, Switch OLED, PS5 Pro, Razer Kishi V2
+   441→   441→  - Travel Tech (6): Anker Nano II 65W, Epicka Adapter, Sony WH-1000XM5, Nanopresso, Samsung T7 Shield, AirTag 4-pack
+   442→   442→  - Vibe Tech (6): Govee LED Lamp, Ember Mug², Anker MagGo, Divoom Ditoo, Galaxy Star Projector, Clockify LED Clock
+   443→   443→  - PC Store (6): Razer Huntsman V3 Pro, Logitech G Pro X Superlight 2, LG UltraGear 27", Corsair MM700, Elgato Stream Deck, MacBook Air M4
+   444→   444→  - Office (6): Grovemade Desk Pad, Ergotron Monitor Arm, Legend Sony XF5 Notebook, JOTO Cable Kit, Lamicall Laptop Stand, Tombow Mono Graph
+   445→   445→  - Gift Cards (6): Steam €20/€50, PSN €25, Xbox €50, Nintendo €35, Spotify 3 Meses
+   446→   446→- Created `/src/components/store/ProductCard.tsx` with full product card UI
+   447→   447→  - Gradient image placeholder, brand/name/rating/price display
+   448→   448→  - Discount badge calculation, star rating, tag pills
+   449→   449→  - "Adicionar" button overlay on hover with Zustand cart integration
+   450→   450→  - "Adicionado ✓" feedback animation, auto-opens cart drawer
+   451→   451→  - Per-category accent color theming (purple/cyan/magenta/green/orange/slate)
+   452→   452→- Refactored `/src/components/store/BentoGrid.tsx` into mini-store architecture
+   453→   453→  - Each category card now contains a horizontal scrollable product carousel
+   454→   454→  - Category header with icon, title, description, product count, price range
+   455→   455→  - Left/Right scroll arrows appear on hover
+   456→   456→  - FeaturedStrip above grid shows weekly highlights
+   457→   457→  - Gift Cards section shows "EM BREVE" with disabled cart functionality
+   458→   458→- Updated `/src/app/api/products/route.ts` to serve from local catalog
+   459→   459→  - Supports ?category, ?tag, ?search, ?limit query params
+   460→   460→  - Falls back to local data when Atlas API is unavailable
+   461→   461→- ESLint: 0 errors, compilation successful
+   462→   462→
+   463→   463→Stage Summary:
+   464→   464→- 36 real products with EUR pricing across 6 categories
+   465→   465→- Fully functional mini-stores with product carousels, add-to-cart, and cart drawer integration
+   466→   466→- Products API endpoint serves local catalog with filtering support
+   467→   467→
+   468→   468→---
+   469→   469→Task ID: 4 (Digital Products)
+   470→   470→Agent: full-stack-developer
+   471→   471→Task: Create Digital Products / N8N Workflows section with case study cards from nexflowx data
+   472→   472→
+   473→   473→Work Log:
+   474→   474→- Created `/home/z/my-project/src/data/digitalProducts.ts` — typed data file with 8 N8N workflow products
+   475→   475→  - Exported `DigitalProduct` interface with: id, slug, title, subtitle, description, image, benefits, saasPack, priceEur, category, accentColor
+   476→   476→  - Exported `digitalProducts` array with 8 products fully localized to Portuguese:
+   477→   477→    1. Clini360 (Saúde, cyan, €297), 2. Ecom360 (Comércio, purple, €247), 3. Imob360 (Serviços, orange, €247), 4. Edu360 (Serviços, green, €197), 5. Fit360 (Saúde, magenta, €197), 6. Fin360 (Serviços, orange, €347), 7. RH360 (Serviços, purple, €247), 8. Dev360 (Tech, cyan, €347)
+   478→   478→  - Exported `formatDigitalPrice()` helper using Intl.NumberFormat pt-PT/EUR
+   479→   479→
+   480→   480→- Created `/home/z/my-project/src/components/store/DigitalProducts.tsx` — full digital products section
+   481→   481→  - **Section Header**: "PRODUTOS DIGITAIS" mono label, "Workflows N8N & Automação" bold title, subtitle about ready-to-deploy workflows, cyan-to-purple gradient line separator
+   482→   482→  - **Category Filter Tabs**: 5 pill buttons (Todos, Saúde, Comércio, Tech, Serviços) with glass styling; active tab gets gradient background with purple-pink glow; uses `useState<FilterTab>` for client-side filtering
+   483→   483→  - **Product Cards Grid**: Responsive grid (1 col → 2 cols md → 3 cols xl → 4 cols 2xl) using `AnimatePresence mode="wait"` for smooth filter transitions
+   484→   484→  - **DigitalProductCard component**:
+   485→   485→    - 180px image area with accent-colored gradient placeholder, mesh grid overlay for tech feel, dark gradient overlay
+   486→   486→    - Category badge (top-left) with accent-colored glass pill
+   487→   487→    - Price badge (top-right) with neon glow on hover
+   488→   488→    - Title + subtitle overlaid on image bottom
+   489→   489→    - Benefits list with neon CheckCircle2 icons in accent color
+   490→   490→    - SaaS pack badges (small mono pills with glass bg)
+   491→   491→    - "Explorar Workflow" CTA button with gradient bg and ArrowRight icon
+   492→   492→    - Hover effects: scale 1.03 + y-6 lift, accent-colored border glow, background orb color shift, top accent line fade-in
+   493→   493→  - **Accent color system**: Full `accentMap` with per-color mappings (gradient, checkColor, orbColor, borderHover, glowHover, priceGlow, btnGradient, badgeBg, badgeText, topLine) for purple, cyan, magenta, green, orange
+   494→   494→  - **Framer Motion animations**: containerVariants (staggerChildren: 0.1), cardVariants (y: 40 → 0, cubic-bezier easing), whileInView scroll triggers with once:true
+   495→   495→  - **Bottom CTA strip**: Glass card with Zap icon, "Precisas de um workflow personalizado?" text + "Contactar" gradient button
+   496→   496→  - **"use client"** directive for useState filtering and AnimatePresence
+   497→   497→
+   498→   498→- Created `/home/z/my-project/src/components/store/PageLayout.tsx` — reusable layout wrapper for info pages
+   499→   499→  - Props: children, title, subtitle
+   500→   500→  - Features: dark bg (#050505), max-w-4xl container, back link (ArrowLeft icon → "Voltar à Store"), page header with gradient line separator, animated content area
+   501→   501→  - Uses Framer Motion for entrance animations (back link, header, content with staggered delays)
+   502→   502→  - Flex column layout with min-h-screen for sticky footer support
+   503→   503→
+   504→   504→- Updated `/home/z/my-project/src/app/page.tsx` — integrated DigitalProducts section
+   505→   505→  - Imported DigitalProducts component
+   506→   506→  - Placed between BentoGrid and TrustSection in the main content flow
+   507→   507→
+   508→   508→- ESLint: 0 errors
+   509→   509→- Dev server: compiles successfully
+   510→   510→
+   511→   511→Stage Summary:
+   512→   512→- 8 N8N workflow digital products with full typed data, Portuguese localization, and per-product accent colors
+   513→   513→- DigitalProducts section with category filter tabs, animated card grid, glassmorphism styling, and hover glow effects
+   514→   514→- PageLayout reusable wrapper ready for FAQ, Shipping, Returns, and other info pages
+   515→   515→- All components match existing dark theme design system (glass, neon colors, mono labels, Framer Motion)
+   516→   516→
+   517→   517→---
+   518→   518→Task ID: 3 (Legal/Informational Pages)
+   519→   519→Agent: full-stack-developer
+   520→   520→Task: Create 6 legal/informational pages for UltraPixel.digital
+   521→   521→
+   522→   522→Work Log:
+   523→   523→- Created `/src/app/faq/page.tsx` — FAQ page with shadcn/ui Accordion
+   524→   524→  - 6 categories (Encomendas, Pagamentos, Envios, Devoluções, Garantia, Conta) with 5 questions each = 30 total Q&As
+   525→   525→  - All content in professional Portuguese covering typical e-commerce FAQs
+   526→   526→  - Uses `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionContent` from @/components/ui/accordion
+   527→   527→  - Each category in a glass card with colored section headings
+   528→   528→  - CTA section at bottom linking to /contacto
+   529→   529→  - Server component with `export const metadata` for SEO (title, description, canonical URL)
+   530→   530→
+   531→   531→- Created `/src/app/envios/page.tsx` — Política de Envio e Logística
+   532→   532→  - 5 sections: Zonas de Entrega, Prazos de Entrega, Custos de Envio, Rastreamento, Entregas Perdidas
+   533→   533→  - Shipping zones table layout (PT Continental, Açores/Madeira, EU) with costs and timeframes
+   534→   534→  - 4-step shipping process grid (Confirmação → Expedição → Rastreamento → Entrega)
+   535→   535→  - Table component for zones/prices/costs with mono headers
+   536→   536→  - Professional legal Portuguese text with company info
+   537→   537→
+   538→   538→- Created `/src/app/devolucoes/page.tsx` — Política de Devoluções e Reembolsos
+   539→   539→  - 6 sections: Direito de Resolução, Condições de Devolução, Produtos Excluídos, Processo de Devolução, Reembolso, Trocas
+   540→   540→  - References DL 24/2014 and EU Directive 2011/83/UE
+   541→   541→  - 5-step visual return process with numbered circles and connecting lines
+   542→   542→  - Color-coded bullet lists (green for conditions, red for exclusions, cyan for refund methods)
+   543→   543→  - CTA section linking to /contacto
+   544→   544→
+   545→   545→- Created `/src/app/garantia/page.tsx` — Garantia de 3 Anos UltraPixel
+   546→   546→  - 7 sections: Benefits grid, Âmbito, Duração, Condições, Exclusões, Como Exercer, Reparação/Substituição
+   547→   547→  - 4-card benefits grid with colored icons (3 Anos Completos, Reparação/Substituição, Transferível, Sem Custos Ocultos)
+   548→   548→  - Prominent "3 ANOS" display with gradient text
+   549→   549→  - 5-step warranty claim process with numbered timeline
+   550→   550→  - Legal info section with company name (Greenpocket, Unipessoal Lda), NIPC, RAL entity
+   551→   551→
+   552→   552→- Created `/src/app/resolucao/page.tsx` — Direito de Livre Resolução (14 Dias)
+   553→   553→  - 6 sections: Informação Pré-contratual, Prazo de 14 Dias, Como Exercer, Exceções, Modelo de Formulário, Consequências
+   554→   554→  - Full company pre-contract info: Greenpocket, Unipessoal Lda, NIPC PT516259342, address, capital
+   555→   555→  - Prominent "14 DIAS" display with gradient text
+   556→   556→  - Exceções section references specific alíneas of DL 24/2014 article 10º (a, c, d, e, f, i)
+   557→   557→  - **Printable resolution form template** with dashed fill-in fields (nome, morada, código postal, nº encomenda, produtos, datas, motivo, assinatura)
+   558→   558→  - Print button using `window.print()` with `print:hidden` class
+   559→   559→  - Print-friendly styles (`print:border print:bg-white print:text-black`)
+   560→   560→  - Consequences section with 4 refund policies (reembolso integral, meio, custos, responsabilidade)
+   561→   561→
+   562→   562→- Created `/src/app/contacto/page.tsx` — Contacto page with form (client component)
+   563→   563→  - 4 contact info cards in responsive grid (Email, Morada, NIPC, Horário Seg-Sex 9h-18h)
+   564→   564→  - Contact form with shadcn/ui Input, Textarea, Button, Label components
+   565→   565→  - Form fields: Nome (required), Email (required), Assunto (optional), Mensagem (required)
+   566→   566→  - Custom dark theme styling on form inputs (bg-white/[0.04], purple focus ring)
+   567→   567→  - Client-side form submission with useState, simulated 1.2s delay
+   568→   568→  - Sonner toast on success ("Mensagem enviada com sucesso!")
+   569→   569→  - Loading spinner animation during submission
+   570→   570→  - Social links section (Instagram, Twitter/X, YouTube, Discord) matching footer
+   571→   571→  - Response time info card (24h úteis)
+   572→   572→  - `'use client'` directive for useState and toast
+   573→   573→
+   574→   574→- Created `/src/app/contacto/layout.tsx` — route layout for SEO metadata
+   575→   575→  - Exports metadata (title, description, canonical URL) since page.tsx is a client component
+   576→   576→  - Passes children through (passthrough layout)
+   577→   577→
+   578→   578→- **Design consistency across all 6 pages**:
+   579→   579→  - Dark theme: `bg-[#050505]`, `text-white`, `text-zinc-400`, `text-zinc-500`
+   580→   580→  - Page titles use `text-gradient-ultra` class
+   581→   581→  - Back-to-home link with ArrowLeft icon at top of every page
+   582→   582→  - Container: `max-w-4xl mx-auto px-4 md:px-6 py-16 md:py-24`
+   583→   583→  - Glass cards: `glass rounded-2xl p-6 md:p-8`
+   584→   584→  - Section headings: `text-lg font-semibold text-white mb-4`
+   585→   585→  - Body text: `text-sm text-zinc-400 leading-relaxed`
+   586→   586→  - Proper HTML semantics: `<main>`, `<article>`, `<section>`, `<header>`, `<h1>`, `<h2>`, `<h3>`
+   587→   587→  - Color-coded icons per section (purple, cyan, green, red, orange)
+   588→   588→  - All pages have `export const metadata` with title, description, and canonical URL
+   589→   589→  - Company info used: Greenpocket, Unipessoal Lda, NIPC PT516259342, Estrada do Cardal Nº 21, 3560-133 Sátão, Viseu
+   590→   590→
+   591→   591→- ESLint: 0 errors
+   592→   592→- Dev server: compiles successfully
+   593→   593→
+   594→   594→Stage Summary:
+   595→   595→- 6 legal/informational pages created: FAQ, Envios, Devoluções, Garantia, Resolução, Contacto
+   596→   596→- All pages follow consistent dark glass-morphism design with UltraPixel design system
+   597→   597→- FAQ uses shadcn/ui Accordion with 30 Q&As across 6 categories
+   598→   598→- Contacto page is client-side with form, toast notifications, and sonner integration
+   599→   599→- Resolução page includes printable EU-compliant resolution form template
+   600→   600→- All pages have proper SEO metadata with canonical URLs
+   601→   601→- Company info (Greenpocket, NIPC PT516259342, Sátão address) used throughout
+   602→   602→
+   603→   603→---
+   604→   604→Task ID: 1-8
+   605→   605→Agent: lead-engineer
+   606→   606→Task: Legal compliance, digital products, company data integration, GitHub push
+   607→   607→
+   608→   608→Work Log:
+   609→   609→- Copied 6 payment method SVGs (visa, mastercard, mbway, apple-pay, bizum, pix) to /public/images/payments/
+   610→   610→- Copied 33 case study images from nexflowx repo to /public/images/cases/
+   611→   611→- Updated Footer with real Greenpocket company data (NIPC PT516259342, Sátão address)
+   612→   612→- Added 6 real payment SVG logos replacing text badges
+   613→   613→- Created custom Livro de Reclamações inline SVG badge with neon gradient colors
+   614→   614→- Created 6 legal/info pages: FAQ, Envios, Devoluções, Garantia, Resolução, Contacto
+   615→   615→- Created Digital Products section with 8 N8N workflow automation products from nexflowx data
+   616→   616→- Added "Workflows" link to Header navigation (desktop + mobile)
+   617→   617→- Updated layout.tsx metadata with correct company info
+   618→   618→- Updated JSON-LD structured data with real address
+   619→   619→- Pushed to GitHub (nexflowx-hub/ultra-pixel)
+   620→   620→- Browser verification: all pages rendering, footer data correct, 6 payment logos, scroll-to-workflows works
+   621→   621→
+   622→   622→Stage Summary:
+   623→   623→- Full PT/EU legal compliance implemented in footer and 6 dedicated pages
+   624→   624→- 8 N8N workflow digital products integrated with real case study images from nexflowx
+   625→   625→- Company data: Greenpocket, Unipessoal Lda, NIPC PT516259342, Capital €5.000, Sátão/Viseu
+   626→   626→- GitHub pushed successfully
+   627→   627→
