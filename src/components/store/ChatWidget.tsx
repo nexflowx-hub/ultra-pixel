@@ -173,7 +173,7 @@ export default function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed bottom-24 right-4 sm:right-6 z-[90] w-[calc(100vw-2rem)] sm:w-[380px] max-h-[70vh] sm:max-h-[500px] flex flex-col rounded-2xl overflow-hidden shadow-2xl shadow-purple-900/20"
+            className="fixed bottom-24 right-4 sm:right-6 z-[90] w-[calc(100vw-2rem)] sm:w-[380px] max-h-[70vh] sm:max-h-[500px] flex flex-col rounded-2xl overflow-hidden shadow-2xl shadow-purple-900/20 mb-[env(safe-area-inset-bottom)]"
             style={{
               background: "rgba(10, 10, 12, 0.95)",
               backdropFilter: "blur(24px)",
@@ -204,7 +204,7 @@ export default function ChatWidget() {
               </div>
               <button
                 onClick={() => setIsOpen(false)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/[0.06] transition-colors"
+                className="w-11 h-11 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/[0.06] transition-colors"
                 aria-label="Fechar chat"
               >
                 <X size={16} />
@@ -270,12 +270,12 @@ export default function ChatWidget() {
                   onKeyDown={handleKeyDown}
                   placeholder="Escreve a tua mensagem..."
                   disabled={!isConnected || isTyping}
-                  className="flex-1 bg-white/[0.05] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/20 disabled:opacity-40 transition-colors"
+                  className="flex-1 bg-white/[0.05] border border-white/[0.08] rounded-xl px-3.5 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/20 disabled:opacity-40 transition-colors min-h-[44px]"
                 />
                 <button
                   onClick={sendMessage}
                   disabled={!input.trim() || !isConnected || isTyping}
-                  className="w-10 h-10 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 flex items-center justify-center text-white hover:shadow-lg hover:shadow-purple-500/25 disabled:opacity-40 disabled:hover:shadow-none transition-all active:scale-95"
+                  className="w-11 h-11 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 flex items-center justify-center text-white hover:shadow-lg hover:shadow-purple-500/25 disabled:opacity-40 disabled:hover:shadow-none transition-all active:scale-95"
                   aria-label="Enviar mensagem"
                 >
                   <Send size={16} />
@@ -289,7 +289,7 @@ export default function ChatWidget() {
       {/* ── Floating Button ── */}
       <motion.button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-4 sm:right-6 z-[90] w-14 h-14 rounded-full bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center text-white shadow-lg shadow-purple-900/30 hover:shadow-xl hover:shadow-purple-900/40 active:scale-95 transition-shadow"
+        className="fixed bottom-6 right-4 sm:right-6 z-[90] w-14 h-14 rounded-full bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center text-white shadow-lg shadow-purple-900/30 hover:shadow-xl hover:shadow-purple-900/40 active:scale-95 transition-shadow mb-[env(safe-area-inset-bottom)]"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         aria-label={isOpen ? "Fechar chat" : "Abrir chat"}

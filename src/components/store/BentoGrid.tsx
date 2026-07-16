@@ -173,8 +173,8 @@ function MiniStore({ config }: { config: CategoryConfig }) {
 
       <div className="relative z-10">
         {/* ── Category Header ── */}
-        <div className="flex items-center justify-between p-6 pb-3 md:p-8 md:pb-4">
-          <div className="flex items-center gap-4">
+        <div className="flex items-center justify-between p-4 pb-2 sm:p-6 sm:pb-3 md:p-8 md:pb-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <motion.div
               whileHover={{ rotate: -8, scale: 1.1 }}
               transition={{ duration: 0.3 }}
@@ -228,20 +228,20 @@ function MiniStore({ config }: { config: CategoryConfig }) {
         </div>
 
         {/* ── Product Carousel ── */}
-        <div className="relative px-6 pb-6 md:px-8 md:pb-8">
+        <div className="relative px-4 pb-4 sm:px-6 sm:pb-6 md:px-8 md:pb-8">
           {/* Scroll buttons */}
           {!config.dimmed && (
             <>
               <button
                 onClick={() => scroll("left")}
-                className="absolute left-1 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-zinc-900/90 border border-white/[0.08] flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-all opacity-0 group-hover:opacity-100 duration-300 backdrop-blur-sm"
+                className="absolute left-1 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-8 sm:h-8 rounded-full bg-zinc-900/90 border border-white/[0.08] flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-all opacity-0 group-hover:opacity-100 duration-300 backdrop-blur-sm"
                 aria-label="Scroll left"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={() => scroll("right")}
-                className="absolute right-1 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-zinc-900/90 border border-white/[0.08] flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-all opacity-0 group-hover:opacity-100 duration-300 backdrop-blur-sm"
+                className="absolute right-1 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-8 sm:h-8 rounded-full bg-zinc-900/90 border border-white/[0.08] flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-all opacity-0 group-hover:opacity-100 duration-300 backdrop-blur-sm"
                 aria-label="Scroll right"
               >
                 <ChevronRight className="w-4 h-4" />

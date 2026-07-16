@@ -3,9 +3,36 @@ import Link from 'next/link'
 import { ArrowLeft, Shield, Clock, CheckCircle2, XCircle, Wrench, RefreshCw } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Garantia de 3 Anos — UltraPixel.digital',
+  title: 'Garantia de 3 Anos — Produtos | UltraPixel.digital',
   description:
-    'Garantia alargada de 3 anos em todos os produtos da UltraPixel.digital. Condições, exclusões e como exercer a garantia.',
+    'Garantia alargada de 3 anos em todos os produtos. Reparação ou substituição gratuita, transferível e sem custos ocultos. Compra com confiança.',
+  keywords: [
+    'garantia 3 anos',
+    'garantia alargada',
+    'garantia produtos tecnologia',
+    'garantia gaming',
+    'reparação gratuita',
+    'garantia transferível',
+    'compra com garantia',
+    'garantia Portugal',
+  ],
+  openGraph: {
+    type: 'website',
+    locale: 'pt_PT',
+    url: 'https://ultrapixel.digital/garantia',
+    title: 'Garantia de 3 Anos — Produtos | UltraPixel.digital',
+    description:
+      'Garantia alargada de 3 anos em todos os produtos. Reparação ou substituição gratuita, transferível. Compre com confiança na UltraPixel.',
+    siteName: 'UltraPixel.digital',
+    images: [
+      {
+        url: '/images/hero/hero-bg.png',
+        width: 1152,
+        height: 864,
+        alt: 'Garantia 3 Anos — UltraPixel.digital',
+      },
+    ],
+  },
   alternates: {
     canonical: 'https://ultrapixel.digital/garantia',
   },

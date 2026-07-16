@@ -4,9 +4,37 @@ import { ArrowLeft, Scale, Clock, FileText, AlertTriangle, Ban } from 'lucide-re
 import { PrintButton } from '@/components/store/PrintButton'
 
 export const metadata: Metadata = {
-  title: 'Direito de Livre Resolução (14 Dias) — UltraPixel.digital',
+  title: 'Direito de Livre Resolução (14 Dias) — UltraPixel',
   description:
-    'Informação sobre o direito de livre resolução em 14 dias ao abrigo da Diretiva Europeia 2011/83/UE e do DL 24/2014. Formulário de resolução incluído.',
+    'Direito de livre resolução em 14 dias ao abrigo do DL 24/2014 e Diretiva Europeia 2011/83/UE. Formulário de resolução incluído. Greenpocket, NIPC PT516259342.',
+  keywords: [
+    'direito de resolução',
+    'livre resolução 14 dias',
+    'DL 24/2014',
+    'Diretiva 2011/83/UE',
+    'formulário resolução',
+    'desistir compra online',
+    'direitos do consumidor',
+    'resolução contrato online',
+    'reembolso 14 dias',
+  ],
+  openGraph: {
+    type: 'website',
+    locale: 'pt_PT',
+    url: 'https://ultrapixel.digital/resolucao',
+    title: 'Direito de Livre Resolução (14 Dias) — UltraPixel',
+    description:
+      'Informação sobre o direito de livre resolução em 14 dias. Formulário e instruções ao abrigo do DL 24/2014.',
+    siteName: 'UltraPixel.digital',
+    images: [
+      {
+        url: '/images/hero/hero-bg.png',
+        width: 1152,
+        height: 864,
+        alt: 'Direito de Livre Resolução — UltraPixel.digital',
+      },
+    ],
+  },
   alternates: {
     canonical: 'https://ultrapixel.digital/resolucao',
   },

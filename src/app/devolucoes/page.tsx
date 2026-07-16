@@ -3,9 +3,36 @@ import Link from 'next/link'
 import { ArrowLeft, RotateCcw, ShieldCheck, Ban, ArrowRight, RefreshCw, CreditCard } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Política de Devoluções e Reembolsos — UltraPixel.digital',
+  title: 'Devoluções e Reembolsos — 14 Dias | UltraPixel',
   description:
-    'Política de devoluções e reembolsos da UltraPixel.digital. Direito de resolução em 14 dias, condições de devolução, processo de reembolso e trocas.',
+    'Direito de resolução em 14 dias. Política de devoluções e reembolsos da UltraPixel.digital: condições, processo de troca e reembolso em 5 a 10 dias.',
+  keywords: [
+    'devolução 14 dias',
+    'reembolso online',
+    'troca produto',
+    'direito de resolução',
+    'devolver produto online',
+    'política devoluções Portugal',
+    'cancelar encomenda',
+    'garantia de reembolso',
+  ],
+  openGraph: {
+    type: 'website',
+    locale: 'pt_PT',
+    url: 'https://ultrapixel.digital/devolucoes',
+    title: 'Devoluções e Reembolsos — 14 Dias | UltraPixel',
+    description:
+      'Direito de resolução em 14 dias. Devolva facilmente na UltraPixel.digital — reembolso em 5 a 10 dias úteis.',
+    siteName: 'UltraPixel.digital',
+    images: [
+      {
+        url: '/images/hero/hero-bg.png',
+        width: 1152,
+        height: 864,
+        alt: 'Devoluções e Reembolsos — UltraPixel.digital',
+      },
+    ],
+  },
   alternates: {
     canonical: 'https://ultrapixel.digital/devolucoes',
   },

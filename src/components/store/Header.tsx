@@ -186,7 +186,7 @@ function CartDrawerContent() {
                         onClick={() =>
                           updateQuantity(item.id, item.quantity - 1)
                         }
-                        className="flex size-8 items-center justify-center rounded-lg border border-white/[0.08] text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-white/[0.08] text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
                       >
                         <Minus className="size-3" />
                       </button>
@@ -197,7 +197,7 @@ function CartDrawerContent() {
                         onClick={() =>
                           updateQuantity(item.id, item.quantity + 1)
                         }
-                        className="flex size-8 items-center justify-center rounded-lg border border-white/[0.08] text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-white/[0.08] text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
                       >
                         <Plus className="size-3" />
                       </button>
@@ -206,7 +206,7 @@ function CartDrawerContent() {
                     {/* Remove Button */}
                     <button
                       onClick={() => removeItem(item.id)}
-                      className="flex size-8 items-center justify-center rounded-lg text-zinc-600 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                      className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-zinc-600 transition-colors hover:bg-red-500/10 hover:text-red-400"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -279,7 +279,7 @@ function MegaMenu() {
                 <li key={item}>
                   <Link
                     href="#"
-                    className="block rounded-lg px-2.5 py-1.5 text-sm text-zinc-400 transition-colors hover:bg-white/[0.04] hover:text-white"
+                    className="block rounded-lg px-2.5 py-2 min-h-[36px] sm:min-h-[44px] text-sm text-zinc-400 transition-colors hover:bg-white/[0.04] hover:text-white"
                   >
                     {item}
                   </Link>
@@ -343,7 +343,7 @@ function SearchOverlay({
               />
               <button
                 onClick={onClose}
-                className="flex size-8 items-center justify-center rounded-lg text-zinc-500 hover:bg-white/[0.05] hover:text-white transition-colors"
+                className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-zinc-500 hover:bg-white/[0.05] hover:text-white transition-colors"
               >
                 <X className="size-4" />
               </button>
@@ -368,7 +368,7 @@ function MobileNav({ onClose }: { onClose: () => void }) {
       <div>
         <button
           onClick={() => setStoreOpen(!storeOpen)}
-          className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-base font-medium text-white transition-colors hover:bg-white/[0.05]"
+          className="flex w-full items-center justify-between rounded-xl px-4 py-3.5 min-h-[44px] text-base font-medium text-white transition-colors hover:bg-white/[0.05]"
         >
           <span>Store</span>
           <motion.div
@@ -390,7 +390,7 @@ function MobileNav({ onClose }: { onClose: () => void }) {
               <div className="ml-4 space-y-0.5 py-1">
                 {storeCategories.map((category) => (
                   <div key={category.name}>
-                    <div className="flex items-center gap-2.5 px-4 py-2.5">
+                    <div className="flex items-center gap-2.5 px-4 py-3 min-h-[44px]">
                       {category.icon}
                       <span className="text-sm font-medium text-zinc-300">
                         {category.name}
@@ -401,7 +401,7 @@ function MobileNav({ onClose }: { onClose: () => void }) {
                         <Link
                           key={item}
                           href="#"
-                          className="block rounded-lg px-4 py-2 text-sm text-zinc-500 transition-colors hover:bg-white/[0.04] hover:text-zinc-300"
+                          className="block rounded-lg px-4 py-2.5 min-h-[40px] text-sm text-zinc-500 transition-colors hover:bg-white/[0.04] hover:text-zinc-300"
                         >
                           {item}
                         </Link>
@@ -426,7 +426,7 @@ function MobileNav({ onClose }: { onClose: () => void }) {
           if (el) el.scrollIntoView({ behavior: 'smooth' });
           onClose();
         }}
-        className="block rounded-xl px-4 py-3 text-base font-medium text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+        className="block rounded-xl px-4 py-3.5 min-h-[44px] text-base font-medium text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
       >
         <span className="inline-flex items-center gap-2">
           <Workflow className="size-4" />
@@ -435,13 +435,13 @@ function MobileNav({ onClose }: { onClose: () => void }) {
       </Link>
       <Link
         href="#"
-        className="block rounded-xl px-4 py-3 text-base font-medium text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+        className="block rounded-xl px-4 py-3.5 min-h-[44px] text-base font-medium text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
       >
         Comunidade
       </Link>
       <Link
         href="#"
-        className="block rounded-xl px-4 py-3 text-base font-medium text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+        className="block rounded-xl px-4 py-3.5 min-h-[44px] text-base font-medium text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
       >
         Ultra Intel
         <span className="ml-2 text-xs text-zinc-600">Blog</span>

@@ -125,7 +125,7 @@ export default function ProductCard({
       {/* Discount Badge — top-left */}
       {hasDiscount && (
         <div className="absolute top-3 left-3 z-20">
-          <Badge className="bg-red-500/90 text-white text-[10px] font-bold px-2 py-0.5 border-0 backdrop-blur-sm">
+          <Badge className="bg-red-500/90 text-white text-[10px] font-bold px-2 py-0.5 border-0 backdrop-blur-sm leading-tight">
             -{discountPercent}%
           </Badge>
         </div>
@@ -134,8 +134,8 @@ export default function ProductCard({
       {/* Destaque Badge — top-right */}
       {isDestaque && (
         <div className="absolute top-3 right-3 z-20">
-          <Badge className="bg-amber-500/90 text-white text-[9px] font-bold px-2 py-0.5 border-0 backdrop-blur-sm flex items-center gap-1">
-            <span className="text-[10px]">⭐</span>
+          <Badge className="bg-amber-500/90 text-white text-[10px] font-bold px-2 py-0.5 border-0 backdrop-blur-sm flex items-center gap-1 leading-tight">
+            <span className="text-xs">⭐</span>
             DESTAQUE
           </Badge>
         </div>
@@ -159,7 +159,7 @@ export default function ProductCard({
 
         {/* Brand overlay on image */}
         <div className="absolute bottom-3 left-3 z-10">
-          <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-white/60 bg-black/50 backdrop-blur-sm px-2 py-0.5 rounded-md">
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-white/60 bg-black/50 backdrop-blur-sm px-2 py-0.5 rounded-md leading-tight">
             {product.brand}
           </span>
         </div>
@@ -170,7 +170,7 @@ export default function ProductCard({
             {quickFeatures.map((feature) => (
               <span
                 key={feature}
-                className={`text-[9px] font-mono text-white/80 ${colors.featureBg} border backdrop-blur-sm px-1.5 py-0.5 rounded-full whitespace-nowrap`}
+                className={`text-[10px] font-mono text-white/80 ${colors.featureBg} border backdrop-blur-sm px-1.5 py-0.5 rounded-full whitespace-nowrap leading-tight`}
               >
                 {feature}
               </span>
@@ -186,7 +186,7 @@ export default function ProductCard({
           <Button
             onClick={handleAddToCart}
             size="sm"
-            className={`w-full rounded-none rounded-t-xl bg-gradient-to-r ${colors.addBtn} text-white text-xs font-semibold h-10 shadow-[0_-4px_20px_rgba(0,0,0,0.5)] transition-all duration-200 hover:shadow-[0_-4px_24px_rgba(168,85,247,0.3)] active:scale-[0.98]`}
+            className={`w-full rounded-none rounded-t-xl bg-gradient-to-r ${colors.addBtn} text-white text-xs font-semibold h-11 sm:h-10 shadow-[0_-4px_20px_rgba(0,0,0,0.5)] transition-all duration-200 hover:shadow-[0_-4px_24px_rgba(168,85,247,0.3)] active:scale-[0.98]`}
           >
             {justAdded ? (
               <>
@@ -206,7 +206,7 @@ export default function ProductCard({
       {/* Product Info */}
       <div className="p-4 pt-3">
         {/* Brand */}
-        <p className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider mb-1">
+        <p className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider mb-1 leading-tight">
           {product.brand}
         </p>
 
@@ -229,7 +229,7 @@ export default function ProductCard({
               />
             ))}
           </div>
-          <span className="text-[10px] text-zinc-600 font-mono">
+          <span className="text-[10px] text-zinc-600 font-mono leading-tight">
             ({product.reviewCount})
           </span>
         </div>
@@ -253,7 +253,7 @@ export default function ProductCard({
           {product.tags.slice(0, 2).map((tag) => (
             <span
               key={tag}
-              className="text-[9px] text-zinc-500 font-mono bg-white/[0.04] px-1.5 py-0.5 rounded"
+              className="text-[10px] text-zinc-500 font-mono bg-white/[0.04] px-1.5 py-0.5 rounded leading-tight"
             >
               {tag}
             </span>

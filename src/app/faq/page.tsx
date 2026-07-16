@@ -9,9 +9,37 @@ import {
 } from '@/components/ui/accordion'
 
 export const metadata: Metadata = {
-  title: 'Perguntas Frequentes — UltraPixel.digital',
+  title: 'FAQ — Perguntas Frequentes | UltraPixel.digital',
   description:
-    'Respostas às perguntas mais frequentes sobre encomendas, pagamentos, envios, devoluções, garantia e conta na UltraPixel.digital.',
+    'Respostas às perguntas frequentes sobre encomendas, pagamentos, envios, devoluções, garantia e workflows N8N na UltraPixel.digital.',
+  keywords: [
+    'FAQ UltraPixel',
+    'perguntas frequentes',
+    'ajuda loja online',
+    'suporte cliente Portugal',
+    'dúvidas encomenda',
+    'dúvidas N8N',
+    'como comprar online',
+    'garantia 3 anos',
+    'envio 24h Portugal',
+  ],
+  openGraph: {
+    type: 'website',
+    locale: 'pt_PT',
+    url: 'https://ultrapixel.digital/faq',
+    title: 'FAQ — Perguntas Frequentes | UltraPixel.digital',
+    description:
+      'Encontre respostas rápidas sobre encomendas, pagamentos, envios, garantia 3 anos e workflows N8N na UltraPixel.digital.',
+    siteName: 'UltraPixel.digital',
+    images: [
+      {
+        url: '/images/hero/hero-bg.png',
+        width: 1152,
+        height: 864,
+        alt: 'FAQ — UltraPixel.digital',
+      },
+    ],
+  },
   alternates: {
     canonical: 'https://ultrapixel.digital/faq',
   },

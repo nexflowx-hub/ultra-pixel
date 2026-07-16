@@ -338,7 +338,7 @@ function ProductShowcase() {
             <button
               key={product.id}
               onClick={() => handleDotClick(i)}
-              className="relative transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-purple rounded-full"
+              className="relative transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-purple rounded-full min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label={`Show ${product.name}`}
             >
               <div
@@ -390,7 +390,7 @@ function MobileProductStrip() {
                 className="object-cover"
               />
             </div>
-            <span className="text-zinc-400 text-[11px] text-center leading-tight line-clamp-2">
+            <span className="text-zinc-400 text-xs text-center leading-tight line-clamp-2">
               {product.name}
             </span>
             <span className="text-gradient-ultra font-bold text-sm">
@@ -560,7 +560,7 @@ export default function Hero() {
                 {categoryBadges.map((badge) => (
                   <span
                     key={badge.label}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-zinc-400 bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.12] hover:text-zinc-300 transition-colors duration-300 cursor-default"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-1 rounded-full text-xs font-medium text-zinc-400 bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.12] hover:text-zinc-300 transition-colors duration-300 cursor-default min-h-[32px] sm:min-h-[28px]"
                   >
                     <span className="text-sm">{badge.icon}</span>
                     {badge.label}

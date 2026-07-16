@@ -143,7 +143,7 @@ export default function Footer() {
   return (
     <footer className="mt-auto bg-[#030303] border-t border-white/[0.06]">
       {/* Main Footer Columns */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 pt-16 pb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 pt-12 sm:pt-16 pb-8 sm:pb-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
           {/* Column 1 — Brand */}
           <div className="sm:col-span-2 lg:col-span-1">
@@ -165,7 +165,7 @@ export default function Footer() {
                   key={social.label}
                   href={social.href}
                   aria-label={social.label}
-                  className="w-10 h-10 rounded-xl glass flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 transition-all"
+                  className="w-11 h-11 rounded-xl glass flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 transition-all"
                 >
                   <social.icon className="w-[18px] h-[18px]" />
                 </a>
@@ -178,12 +178,12 @@ export default function Footer() {
             <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-5">
               Loja
             </h4>
-            <ul className="space-y-3">
+            <ul className="space-y-1">
               {storeLinks.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    className={`text-sm transition-colors ${
+                    className={`text-sm transition-colors py-2 block ${
                       link.disabled
                         ? 'text-zinc-700 cursor-not-allowed'
                         : 'text-zinc-500 hover:text-white'
@@ -204,12 +204,12 @@ export default function Footer() {
             <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-5">
               Suporte
             </h4>
-            <ul className="space-y-3">
+            <ul className="space-y-1">
               {supportLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="text-zinc-500 hover:text-white transition-colors text-sm"
+                    className="text-zinc-500 hover:text-white transition-colors text-sm py-2 block"
                   >
                     {link.label}
                   </Link>
@@ -223,7 +223,7 @@ export default function Footer() {
             <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-5">
               Legal
             </h4>
-            <ul className="space-y-3">
+            <ul className="space-y-1">
               {legalLinks.map((link) =>
                 link.external ? (
                   <li key={link.label}>
@@ -231,7 +231,7 @@ export default function Footer() {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-zinc-500 hover:text-white transition-colors text-sm inline-flex items-center gap-1.5"
+                      className="text-zinc-500 hover:text-white transition-colors text-sm inline-flex items-center gap-1.5 py-2"
                     >
                       {link.label}
                       <ExternalLink className="w-3 h-3 opacity-50" />
@@ -241,7 +241,7 @@ export default function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-zinc-500 hover:text-white transition-colors text-sm"
+                      className="text-zinc-500 hover:text-white transition-colors text-sm py-2 block"
                     >
                       {link.label}
                     </Link>
@@ -263,7 +263,7 @@ export default function Footer() {
                   <p className="text-[11px] text-zinc-600 leading-relaxed">
                     Entidade de Resolução Alternativa de Litígios:
                   </p>
-                  <p className="text-[11px] text-zinc-600 leading-relaxed mt-1">
+                  <p className="text-xs text-zinc-600 leading-relaxed mt-1">
                     Centro de Arbitragem de Conflitos de Consumo de Lisboa
                   </p>
                 </div>
@@ -275,7 +275,7 @@ export default function Footer() {
 
       {/* Bottom Bar */}
       <div className="border-t border-white/[0.06]">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-6">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 sm:gap-6">
             {/* Company Info */}
             <div className="space-y-1.5">

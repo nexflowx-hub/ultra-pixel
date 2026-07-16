@@ -3,9 +3,37 @@ import Link from 'next/link'
 import { ArrowLeft, Truck, MapPin, Clock, Package, Search } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Política de Envio e Logística — UltraPixel.digital',
+  title: 'Envios e Entregas — Política de Envio | UltraPixel',
   description:
-    'Informações detalhadas sobre zonas de entrega, prazos, custos de envio e rastreamento de encomendas na UltraPixel.digital. Envio grátis acima de €50 em Portugal Continental.',
+    'Política de envio: entrega 24h em Portugal Continental, grátis acima de €50. Entregas para Açores, Madeira e Europa. Rastreamento incluído.',
+  keywords: [
+    'envio Portugal',
+    'entrega rápida Portugal',
+    'entrega 24h',
+    'envio grátis Portugal',
+    'rastreamento encomenda',
+    'envio Açores Madeira',
+    'entrega Europa',
+    'custo envio',
+    'logística loja online',
+  ],
+  openGraph: {
+    type: 'website',
+    locale: 'pt_PT',
+    url: 'https://ultrapixel.digital/envios',
+    title: 'Envios e Entregas — Política de Envio | UltraPixel',
+    description:
+      'Entrega 24h em Portugal Continental e grátis acima de €50. Envios para Açores, Madeira e toda a Europa.',
+    siteName: 'UltraPixel.digital',
+    images: [
+      {
+        url: '/images/hero/hero-bg.png',
+        width: 1152,
+        height: 864,
+        alt: 'Política de Envio — UltraPixel.digital',
+      },
+    ],
+  },
   alternates: {
     canonical: 'https://ultrapixel.digital/envios',
   },

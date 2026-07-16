@@ -203,7 +203,7 @@ export default function ContentSection() {
             </div>
 
             <motion.div variants={itemVariants} className="mt-4">
-              <button className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors group">
+              <button className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors group min-h-[44px]">
                 Ver todos os tópicos
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
@@ -279,7 +279,7 @@ export default function ContentSection() {
             </div>
 
             <motion.div variants={itemVariants} className="mt-4">
-              <button className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors group">
+              <button className="flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors group min-h-[44px]">
                 Ver todos os artigos
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>

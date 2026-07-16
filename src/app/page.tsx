@@ -11,7 +11,7 @@ import Footer from "@/components/store/Footer";
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#050505]">
+    <div className="min-h-screen flex flex-col bg-[#050505] overflow-x-hidden">
       <Header />
       <PromoBanner />
 
@@ -20,8 +20,8 @@ export default function Home() {
 
       <main className="flex-1">
         <Hero />
-        <BentoGrid />
         <DigitalProducts />
+        <BentoGrid />
         <TrustSection />
         <ContentSection />
       </main>

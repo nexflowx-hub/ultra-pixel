@@ -148,23 +148,21 @@ function DigitalProductCard({
 
       {/* ── Image Section ── */}
       <div className="relative h-[180px] overflow-hidden bg-[#0a0a0b]">
-        {/* Gradient placeholder for image */}
-        <div
-          className={`absolute inset-0 bg-gradient-to-br ${colors.gradient} opacity-20 group-hover:opacity-30 transition-opacity duration-300`}
+        {/* Real workflow image */}
+        <img
+          src={product.image}
+          alt={`${product.title} — Workflow N8N de ${product.subtitle}`}
+          loading="lazy"
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
         />
 
-        {/* Mesh grid overlay for tech feel */}
+        {/* Colored overlay for theme consistency */}
         <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
-            backgroundSize: "30px 30px",
-          }}
+          className={`absolute inset-0 bg-gradient-to-br ${colors.gradient} opacity-30 group-hover:opacity-20 transition-opacity duration-300`}
         />
 
         {/* Dark gradient overlay for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0b] via-[#0a0a0b]/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0b] via-[#0a0a0b]/70 to-[#0a0a0b]/30" />
 
         {/* Category badge — top left */}
         <div className="absolute top-4 left-4 z-10">
@@ -228,7 +226,8 @@ function DigitalProductCard({
             text-white text-sm font-semibold
             transition-all duration-300
             hover:shadow-[0_0_20px_rgba(168,85,247,0.2)]
-            active:scale-[0.98]`}
+            active:scale-[0.98] min-h-[44px]`}
+          aria-label={`Explorar workflow ${product.title}`}
         >
           <span>Explorar Workflow</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -292,7 +291,7 @@ export default function DigitalProducts() {
               key={tab}
               onClick={() => setActiveFilter(tab)}
               className={`
-                px-4 py-2 rounded-full text-sm font-medium transition-all duration-300
+                px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-300 min-h-[44px]
                 ${
                   isActive
                     ? "bg-gradient-to-r from-purple-600/80 to-pink-600/80 text-white border border-purple-500/40 shadow-[0_0_20px_rgba(168,85,247,0.15)]"
@@ -349,7 +348,7 @@ export default function DigitalProducts() {
               </p>
             </div>
           </div>
-          <button className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-semibold hover:from-purple-500 hover:to-pink-500 transition-all duration-300 hover:shadow-[0_0_24px_rgba(168,85,247,0.2)] active:scale-[0.98] flex-shrink-0">
+          <button className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-semibold hover:from-purple-500 hover:to-pink-500 transition-all duration-300 hover:shadow-[0_0_24px_rgba(168,85,247,0.2)] active:scale-[0.98] flex-shrink-0 min-h-[44px]">
             <span>Contactar</span>
             <ArrowRight className="w-4 h-4" />
           </button>

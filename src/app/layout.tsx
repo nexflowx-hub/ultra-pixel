@@ -19,9 +19,9 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ultrapixel.digital"),
-  title: "UltraPixel.digital — Loja de Tecnologia & Gaming Premium em Portugal",
+  title: "UltraPixel.digital — Tecnologia, Gaming & N8N em Portugal",
   description:
-    "UltraPixel.digital: A tua loja online de tecnologia e gaming. Consolas, periféricos, gadgets, notebooks e gift cards. Envio em 24h, garantia de 3 anos. Compra segura em Portugal e Europa.",
+    "Tecnologia, gaming e workflows N8N prontos a usar. Envio 24h, garantia 3 anos, devolução 14 dias. Compra segura em Portugal.",
   keywords: [
     "UltraPixel",
     "tecnologia Portugal",
@@ -40,6 +40,20 @@ export const metadata: Metadata = {
     "monitor gaming",
     "comprar tecnologia online",
     "entrega rápida Portugal",
+    "N8N",
+    "automação",
+    "workflows digitais",
+    "workflows N8N prontos",
+    "automação empresarial",
+    "soluções digitais",
+    "automação para clínicas",
+    "automação e-commerce",
+    "garantia 3 anos",
+    "envio 24h",
+    "devolução 14 dias",
+    "compra segura",
+    "loja tecnologia Portugal",
+    "comprar online Portugal",
   ],
   authors: [{ name: "Greenpocket, Unipessoal Lda." }],
   creator: "UltraPixel.digital",
@@ -55,27 +69,32 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  verification: {
+    google: "YOUR_GOOGLE_SITE_VERIFICATION_CODE",
+  },
   openGraph: {
     type: "website",
     locale: "pt_PT",
     url: "https://ultrapixel.digital",
     siteName: "UltraPixel.digital",
-    title: "UltraPixel.digital — Loja de Tecnologia & Gaming Premium",
+    title: "UltraPixel.digital — Tecnologia, Gaming & N8N em Portugal",
     description:
-      "Consolas, periféricos, gadgets e mais. Envio 24h em Portugal. Garantia de 3 anos.",
+      "Loja de tecnologia, gaming e workflows N8N prontos. Envio 24h, garantia 3 anos. Compra segura em Portugal.",
+    category: "E-commerce",
     images: [
       {
         url: "/images/hero/hero-bg.png",
         width: 1152,
         height: 864,
-        alt: "UltraPixel.digital — Tecnologia Premium",
+        alt: "UltraPixel.digital — Tecnologia, Gaming & N8N",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "UltraPixel.digital",
-    description: "Loja de Tecnologia & Gaming Premium em Portugal",
+    title: "UltraPixel.digital — Tecnologia, Gaming & N8N",
+    description:
+      "Loja de tecnologia, gaming e workflows N8N prontos em Portugal. Envio 24h, garantia 3 anos.",
     images: ["/images/hero/hero-bg.png"],
   },
   alternates: {
@@ -88,46 +107,97 @@ export const metadata: Metadata = {
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "OnlineStore",
-  name: "UltraPixel.digital",
-  url: "https://ultrapixel.digital",
-  logo: "https://ultrapixel.digital/logo.svg",
-  description: "Loja online de tecnologia, gaming e automação N8N. Greenpocket, Unipessoal Lda - NIPC PT516259342.",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Estrada do Cardal, Nº 21, Rdc",
-    addressLocality: "Sátão",
-    postalCode: "3560-133",
-    addressRegion: "Viseu",
-    addressCountry: "PT",
-  },
-  telephone: "+351-XXX-XXX-XXX",
-  email: "contato@ultrapixel.digital",
-  priceRange: "€€",
-  currenciesAccepted: "EUR",
-  paymentAccepted: "Visa, Mastercard, MB Way, Apple Pay, Bizum, PIX",
-  shippingDetails: {
-    "@type": "OfferShippingDetails",
-    shippingDestination: {
-      "@type": "DefinedRegion",
-      addressCountry: "PT",
-    },
-    deliveryTime: {
-      "@type": "ShippingDeliveryTime",
-      handlingTime: {
-        "@type": "QuantitativeValue",
-        minValue: 0,
-        maxValue: 1,
-        unitCode: "DAY",
+  "@graph": [
+    {
+      "@type": "OnlineStore",
+      name: "UltraPixel.digital",
+      url: "https://ultrapixel.digital",
+      logo: "https://ultrapixel.digital/logo.svg",
+      description:
+        "Loja online de tecnologia, gaming e automação N8N em Portugal. Greenpocket, Unipessoal Lda - NIPC PT516259342.",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Estrada do Cardal, Nº 21, Rdc",
+        addressLocality: "Sátão",
+        postalCode: "3560-133",
+        addressRegion: "Viseu",
+        addressCountry: "PT",
       },
-      transitTime: {
-        "@type": "QuantitativeValue",
-        minValue: 1,
-        maxValue: 2,
-        unitCode: "DAY",
+      telephone: "+351-XXX-XXX-XXX",
+      email: "contato@ultrapixel.digital",
+      priceRange: "€€",
+      currenciesAccepted: "EUR",
+      paymentAccepted:
+        "Visa, Mastercard, MB Way, Apple Pay, Bizum, PIX",
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingDestination: {
+          "@type": "DefinedRegion",
+          addressCountry: "PT",
+        },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: {
+            "@type": "QuantitativeValue",
+            minValue: 0,
+            maxValue: 1,
+            unitCode: "DAY",
+          },
+          transitTime: {
+            "@type": "QuantitativeValue",
+            minValue: 1,
+            maxValue: 2,
+            unitCode: "DAY",
+          },
+        },
+      },
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Produtos UltraPixel.digital",
+        itemListElement: [
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Product",
+              name: "Hardware de Gaming e Tecnologia",
+              description:
+                "Consolas, periféricos, monitores, notebooks e gadgets de tecnologia premium.",
+              category: "Hardware de Tecnologia e Gaming",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "DigitalProduct",
+              name: "Workflows N8N Prontos",
+              description:
+                "Workflows de automação N8N prontos a usar para e-commerce, clínicas e empresas.",
+              category: "Automação Digital e Workflows",
+            },
+          },
+        ],
       },
     },
-  },
+    {
+      "@type": "SoftwareApplication",
+      name: "Workflows N8N — UltraPixel.digital",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      description:
+        "Coleção de workflows N8N prontos para automação empresarial, e-commerce e gestão de clínicas. Soluções digitais profissionais.",
+      url: "https://ultrapixel.digital",
+      offers: {
+        "@type": "Offer",
+        priceCurrency: "EUR",
+        availability: "https://schema.org/InStock",
+      },
+      publisher: {
+        "@type": "Organization",
+        name: "Greenpocket, Unipessoal Lda.",
+        identifier: "PT516259342",
+      },
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -144,7 +214,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${urbanist.variable} ${jetbrainsMono.variable} font-sans antialiased bg-[#050505] text-white`}
+        className={`${urbanist.variable} ${jetbrainsMono.variable} font-sans antialiased bg-[#050505] text-white overflow-x-hidden`}
       >
         <SplashWrapper>
           {children}
