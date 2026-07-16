@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowLeft, Scale, Clock, FileText, AlertTriangle, Printer, Ban } from 'lucide-react'
+import { ArrowLeft, Scale, Clock, FileText, AlertTriangle, Ban } from 'lucide-react'
+import { PrintButton } from '@/components/store/PrintButton'
 
 export const metadata: Metadata = {
   title: 'Direito de Livre Resolução (14 Dias) — UltraPixel.digital',
@@ -247,14 +248,7 @@ export default function ResolucaoPage() {
                 <FileText className="w-5 h-5 text-green-400" />
                 Modelo de Formulário de Resolução
               </h2>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg glass text-xs text-zinc-400 hover:text-white hover:bg-white/10 transition-all print:hidden"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                Imprimir
-              </button>
+              <PrintButton />
             </div>
 
             <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6 md:p-8 print:border print:border-black print:bg-white">
