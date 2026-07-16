@@ -4,6 +4,7 @@ import Header from "@/components/store/Header";
 import PromoBanner from "@/components/store/PromoBanner";
 import Hero from "@/components/store/Hero";
 import BentoGrid from "@/components/store/BentoGrid";
+import DigitalProducts from "@/components/store/DigitalProducts";
 import TrustSection from "@/components/store/TrustSection";
 import ContentSection from "@/components/store/ContentSection";
 import Footer from "@/components/store/Footer";
@@ -20,6 +21,7 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
         <BentoGrid />
+        <DigitalProducts />
         <TrustSection />
         <ContentSection />
       </main>

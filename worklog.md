@@ -1,4 +1,28 @@
 ---
+Task ID: 2 (Footer Update)
+Agent: full-stack-developer
+Task: Update Footer with real company data, payment SVGs, Livro de Reclamações badge, and correct links
+
+Work Log:
+- **Updated `/src/components/store/Footer.tsx`** — replaced all placeholder data with real company information
+  - **Company Data**: Replaced "UltraPixel Digital Services, Lda." with "Greenpocket, Unipessoal Lda", NIF with "NIPC: PT516259342", address with "Estrada do Cardal, Nº 21, Rdc, 3560-133 Sátão, Viseu"
+  - **Payment Method Logos**: Replaced text-based payment badges (`Visa`, `Mastercard`, `MB Way`, `PayPal`) with 6 actual SVG images using Next.js `Image` component — Visa, Mastercard, MB WAY, Apple Pay, Bizum, PIX from `/public/images/payments/`. Each in a 48x32 rounded glass container with `opacity-70 hover:opacity-100` transition
+  - **Livro de Reclamações Badge**: Created inline `LivroReclamacoesBadge` SVG component with gradient-stroked book icon (purple→pink→cyan gradient via `linearGradient`), page lines, pencil mark, gradient text label, "livroreclamacoes.pt" subtitle, and ExternalLink icon. Links to `https://www.livroreclamacoes.pt/Inicio`. Placed in the Legal column between legal links and RAL info
+  - **Support Links**: Updated all 6 links to use actual page routes (`/faq`, `/envios`, `/devolucoes`, `/garantia`, `/resolucao`, `/contacto`) with `Link` from `next/link` for internal navigation
+  - **Legal Links**: Updated 3 internal links to use `Link` from `next/link` (`/privacidade`, `/termos`, `/cookies`). Updated Livro de Reclamações external URL to `https://www.livroreclamacoes.pt/Inicio`. Removed "Entidades RAL" link (kept RAL info block). External links use `<a>` with `target="_blank"` and `rel="noopener noreferrer"`
+  - **Copyright**: Kept existing line, added second line "Greenpocket, Unipessoal Lda | NIPC: PT516259342" in smaller text-[10px]
+  - **Imports**: Added `Image` from `next/image`, `Link` from `next/link`. Removed `CreditCard` icon import (no longer needed for text badges)
+- ESLint: 0 errors
+- Pre-existing TypeScript errors in 8 other files (unchanged, unrelated to this task)
+
+Stage Summary:
+- Footer updated with all real company data (Greenpocket, Unipessoal Lda, NIPC PT516259342, Sátão address)
+- Payment methods now use 6 SVG logo images (Visa, Mastercard, MB WAY, Apple Pay, Bizum, PIX) with hover opacity
+- Livro de Reclamações inline SVG badge with neon gradient colors integrated into Legal column
+- All support and legal links use proper Next.js Link for internal routes, `<a>` for external
+- Sticky footer (mt-auto), dark glass morphism theme, and responsive layout maintained
+
+---
 Task ID: 4 (Hero Redesign)
 Agent: fullstack-developer
 Task: Redesign Hero section with Corsair-inspired product-focused layout
@@ -440,3 +464,138 @@ Stage Summary:
 - 36 real products with EUR pricing across 6 categories
 - Fully functional mini-stores with product carousels, add-to-cart, and cart drawer integration
 - Products API endpoint serves local catalog with filtering support
+
+---
+Task ID: 4 (Digital Products)
+Agent: full-stack-developer
+Task: Create Digital Products / N8N Workflows section with case study cards from nexflowx data
+
+Work Log:
+- Created `/home/z/my-project/src/data/digitalProducts.ts` — typed data file with 8 N8N workflow products
+  - Exported `DigitalProduct` interface with: id, slug, title, subtitle, description, image, benefits, saasPack, priceEur, category, accentColor
+  - Exported `digitalProducts` array with 8 products fully localized to Portuguese:
+    1. Clini360 (Saúde, cyan, €297), 2. Ecom360 (Comércio, purple, €247), 3. Imob360 (Serviços, orange, €247), 4. Edu360 (Serviços, green, €197), 5. Fit360 (Saúde, magenta, €197), 6. Fin360 (Serviços, orange, €347), 7. RH360 (Serviços, purple, €247), 8. Dev360 (Tech, cyan, €347)
+  - Exported `formatDigitalPrice()` helper using Intl.NumberFormat pt-PT/EUR
+
+- Created `/home/z/my-project/src/components/store/DigitalProducts.tsx` — full digital products section
+  - **Section Header**: "PRODUTOS DIGITAIS" mono label, "Workflows N8N & Automação" bold title, subtitle about ready-to-deploy workflows, cyan-to-purple gradient line separator
+  - **Category Filter Tabs**: 5 pill buttons (Todos, Saúde, Comércio, Tech, Serviços) with glass styling; active tab gets gradient background with purple-pink glow; uses `useState<FilterTab>` for client-side filtering
+  - **Product Cards Grid**: Responsive grid (1 col → 2 cols md → 3 cols xl → 4 cols 2xl) using `AnimatePresence mode="wait"` for smooth filter transitions
+  - **DigitalProductCard component**:
+    - 180px image area with accent-colored gradient placeholder, mesh grid overlay for tech feel, dark gradient overlay
+    - Category badge (top-left) with accent-colored glass pill
+    - Price badge (top-right) with neon glow on hover
+    - Title + subtitle overlaid on image bottom
+    - Benefits list with neon CheckCircle2 icons in accent color
+    - SaaS pack badges (small mono pills with glass bg)
+    - "Explorar Workflow" CTA button with gradient bg and ArrowRight icon
+    - Hover effects: scale 1.03 + y-6 lift, accent-colored border glow, background orb color shift, top accent line fade-in
+  - **Accent color system**: Full `accentMap` with per-color mappings (gradient, checkColor, orbColor, borderHover, glowHover, priceGlow, btnGradient, badgeBg, badgeText, topLine) for purple, cyan, magenta, green, orange
+  - **Framer Motion animations**: containerVariants (staggerChildren: 0.1), cardVariants (y: 40 → 0, cubic-bezier easing), whileInView scroll triggers with once:true
+  - **Bottom CTA strip**: Glass card with Zap icon, "Precisas de um workflow personalizado?" text + "Contactar" gradient button
+  - **"use client"** directive for useState filtering and AnimatePresence
+
+- Created `/home/z/my-project/src/components/store/PageLayout.tsx` — reusable layout wrapper for info pages
+  - Props: children, title, subtitle
+  - Features: dark bg (#050505), max-w-4xl container, back link (ArrowLeft icon → "Voltar à Store"), page header with gradient line separator, animated content area
+  - Uses Framer Motion for entrance animations (back link, header, content with staggered delays)
+  - Flex column layout with min-h-screen for sticky footer support
+
+- Updated `/home/z/my-project/src/app/page.tsx` — integrated DigitalProducts section
+  - Imported DigitalProducts component
+  - Placed between BentoGrid and TrustSection in the main content flow
+
+- ESLint: 0 errors
+- Dev server: compiles successfully
+
+Stage Summary:
+- 8 N8N workflow digital products with full typed data, Portuguese localization, and per-product accent colors
+- DigitalProducts section with category filter tabs, animated card grid, glassmorphism styling, and hover glow effects
+- PageLayout reusable wrapper ready for FAQ, Shipping, Returns, and other info pages
+- All components match existing dark theme design system (glass, neon colors, mono labels, Framer Motion)
+
+---
+Task ID: 3 (Legal/Informational Pages)
+Agent: full-stack-developer
+Task: Create 6 legal/informational pages for UltraPixel.digital
+
+Work Log:
+- Created `/src/app/faq/page.tsx` — FAQ page with shadcn/ui Accordion
+  - 6 categories (Encomendas, Pagamentos, Envios, Devoluções, Garantia, Conta) with 5 questions each = 30 total Q&As
+  - All content in professional Portuguese covering typical e-commerce FAQs
+  - Uses `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionContent` from @/components/ui/accordion
+  - Each category in a glass card with colored section headings
+  - CTA section at bottom linking to /contacto
+  - Server component with `export const metadata` for SEO (title, description, canonical URL)
+
+- Created `/src/app/envios/page.tsx` — Política de Envio e Logística
+  - 5 sections: Zonas de Entrega, Prazos de Entrega, Custos de Envio, Rastreamento, Entregas Perdidas
+  - Shipping zones table layout (PT Continental, Açores/Madeira, EU) with costs and timeframes
+  - 4-step shipping process grid (Confirmação → Expedição → Rastreamento → Entrega)
+  - Table component for zones/prices/costs with mono headers
+  - Professional legal Portuguese text with company info
+
+- Created `/src/app/devolucoes/page.tsx` — Política de Devoluções e Reembolsos
+  - 6 sections: Direito de Resolução, Condições de Devolução, Produtos Excluídos, Processo de Devolução, Reembolso, Trocas
+  - References DL 24/2014 and EU Directive 2011/83/UE
+  - 5-step visual return process with numbered circles and connecting lines
+  - Color-coded bullet lists (green for conditions, red for exclusions, cyan for refund methods)
+  - CTA section linking to /contacto
+
+- Created `/src/app/garantia/page.tsx` — Garantia de 3 Anos UltraPixel
+  - 7 sections: Benefits grid, Âmbito, Duração, Condições, Exclusões, Como Exercer, Reparação/Substituição
+  - 4-card benefits grid with colored icons (3 Anos Completos, Reparação/Substituição, Transferível, Sem Custos Ocultos)
+  - Prominent "3 ANOS" display with gradient text
+  - 5-step warranty claim process with numbered timeline
+  - Legal info section with company name (Greenpocket, Unipessoal Lda), NIPC, RAL entity
+
+- Created `/src/app/resolucao/page.tsx` — Direito de Livre Resolução (14 Dias)
+  - 6 sections: Informação Pré-contratual, Prazo de 14 Dias, Como Exercer, Exceções, Modelo de Formulário, Consequências
+  - Full company pre-contract info: Greenpocket, Unipessoal Lda, NIPC PT516259342, address, capital
+  - Prominent "14 DIAS" display with gradient text
+  - Exceções section references specific alíneas of DL 24/2014 article 10º (a, c, d, e, f, i)
+  - **Printable resolution form template** with dashed fill-in fields (nome, morada, código postal, nº encomenda, produtos, datas, motivo, assinatura)
+  - Print button using `window.print()` with `print:hidden` class
+  - Print-friendly styles (`print:border print:bg-white print:text-black`)
+  - Consequences section with 4 refund policies (reembolso integral, meio, custos, responsabilidade)
+
+- Created `/src/app/contacto/page.tsx` — Contacto page with form (client component)
+  - 4 contact info cards in responsive grid (Email, Morada, NIPC, Horário Seg-Sex 9h-18h)
+  - Contact form with shadcn/ui Input, Textarea, Button, Label components
+  - Form fields: Nome (required), Email (required), Assunto (optional), Mensagem (required)
+  - Custom dark theme styling on form inputs (bg-white/[0.04], purple focus ring)
+  - Client-side form submission with useState, simulated 1.2s delay
+  - Sonner toast on success ("Mensagem enviada com sucesso!")
+  - Loading spinner animation during submission
+  - Social links section (Instagram, Twitter/X, YouTube, Discord) matching footer
+  - Response time info card (24h úteis)
+  - `'use client'` directive for useState and toast
+
+- Created `/src/app/contacto/layout.tsx` — route layout for SEO metadata
+  - Exports metadata (title, description, canonical URL) since page.tsx is a client component
+  - Passes children through (passthrough layout)
+
+- **Design consistency across all 6 pages**:
+  - Dark theme: `bg-[#050505]`, `text-white`, `text-zinc-400`, `text-zinc-500`
+  - Page titles use `text-gradient-ultra` class
+  - Back-to-home link with ArrowLeft icon at top of every page
+  - Container: `max-w-4xl mx-auto px-4 md:px-6 py-16 md:py-24`
+  - Glass cards: `glass rounded-2xl p-6 md:p-8`
+  - Section headings: `text-lg font-semibold text-white mb-4`
+  - Body text: `text-sm text-zinc-400 leading-relaxed`
+  - Proper HTML semantics: `<main>`, `<article>`, `<section>`, `<header>`, `<h1>`, `<h2>`, `<h3>`
+  - Color-coded icons per section (purple, cyan, green, red, orange)
+  - All pages have `export const metadata` with title, description, and canonical URL
+  - Company info used: Greenpocket, Unipessoal Lda, NIPC PT516259342, Estrada do Cardal Nº 21, 3560-133 Sátão, Viseu
+
+- ESLint: 0 errors
+- Dev server: compiles successfully
+
+Stage Summary:
+- 6 legal/informational pages created: FAQ, Envios, Devoluções, Garantia, Resolução, Contacto
+- All pages follow consistent dark glass-morphism design with UltraPixel design system
+- FAQ uses shadcn/ui Accordion with 30 Q&As across 6 categories
+- Contacto page is client-side with form, toast notifications, and sonner integration
+- Resolução page includes printable EU-compliant resolution form template
+- All pages have proper SEO metadata with canonical URLs
+- Company info (Greenpocket, NIPC PT516259342, Sátão address) used throughout

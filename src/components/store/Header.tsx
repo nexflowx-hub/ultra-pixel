@@ -19,6 +19,7 @@ import {
   Monitor,
   Briefcase,
   Gift,
+  Workflow,
 } from "lucide-react";
 
 import Logo from "@/components/store/Logo";
@@ -358,7 +359,7 @@ function SearchOverlay({
 // Mobile Navigation
 // ──────────────────────────────────────────────
 
-function MobileNav() {
+function MobileNav({ onClose }: { onClose: () => void }) {
   const [storeOpen, setStoreOpen] = useState(false);
 
   return (
@@ -417,6 +418,21 @@ function MobileNav() {
       <Separator className="my-1 bg-white/[0.06]" />
 
       {/* Simple links */}
+      <Link
+        href="#workflows"
+        onClick={(e) => {
+          e.preventDefault();
+          const el = document.getElementById('workflows');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+          onClose();
+        }}
+        className="block rounded-xl px-4 py-3 text-base font-medium text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
+      >
+        <span className="inline-flex items-center gap-2">
+          <Workflow className="size-4" />
+          Workflows
+        </span>
+      </Link>
       <Link
         href="#"
         className="block rounded-xl px-4 py-3 text-base font-medium text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white"
@@ -546,6 +562,23 @@ export default function Header() {
                   )}
                 </AnimatePresence>
               </div>
+
+              {/* Workflows Digitais */}
+              <Link
+                href="#workflows"
+                onClick={(e) => {
+                  e.preventDefault();
+                  const el = document.getElementById('workflows');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="relative rounded-xl px-4 py-2 text-sm font-medium text-zinc-400 transition-colors hover:text-white group"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Workflow className="size-4" />
+                  Workflows
+                </span>
+                <span className="absolute bottom-0 left-4 right-4 h-0.5 scale-x-0 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 transition-transform group-hover:scale-x-100" />
+              </Link>
 
               {/* Comunidade */}
               <Link
@@ -677,7 +710,7 @@ export default function Header() {
                         <Logo size="md" />
                       </SheetTitle>
                     </SheetHeader>
-                    <MobileNav />
+                    <MobileNav onClose={() => setMobileNavOpen(false)} />
                   </SheetContent>
                 </Sheet>
               </div>
