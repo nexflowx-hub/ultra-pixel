@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
@@ -20,6 +21,7 @@ import {
   Briefcase,
   Gift,
   Workflow,
+  ChevronRight,
 } from "lucide-react";
 
 import Logo from "@/components/store/Logo";
@@ -105,6 +107,7 @@ const locales: LocaleOption[] = [
 // ──────────────────────────────────────────────
 
 function CartDrawerContent() {
+  const router = useRouter();
   const { items, removeItem, updateQuantity, getSubtotal, getItemCount, closeCart } =
     useCartStore();
 
@@ -231,8 +234,13 @@ function CartDrawerContent() {
             Taxas e envio calculados na finalização da compra
           </p>
           <Button
-            className="w-full rounded-xl py-5 text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            onClick={() => {
+              closeCart();
+              router.push("/checkout");
+            }}
+            className="w-full rounded-xl py-5 text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 transition-all hover:scale-[1.02] active:scale-[0.98] min-h-[44px]"
           >
+            <ChevronRight className="w-4 h-4 mr-1" />
             Finalizar Compra
           </Button>
           <DrawerClose asChild>
