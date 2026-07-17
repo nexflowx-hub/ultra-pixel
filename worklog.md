@@ -743,3 +743,32 @@ Stage Summary:
 - iOS safe area inset handling on ChatWidget (FAB and panel)
 - No functionality changed — only CSS/classes updated
 - Lint passes cleanly, dev server compiles without errors
+---
+Task ID: checkout-shipping-logos
+Agent: main
+Task: Add shipping address fields for physical products and official payment logos to checkout page
+
+Work Log:
+- Copied uploaded payment logos to /public/images/payments/: logo_mbway.png, logo_multibanco.png, pix.svg, visa.svg, mastercard.svg
+- Added `isDigital` and `imageUrl` optional fields to CartItem interface in /src/store/cart.ts
+- Added `version: 1` to Zustand persist config for migration compatibility
+- Updated ProductCard.tsx to pass `imageUrl` and `isDigital: false` when adding physical items to cart
+- Completely rewrote /src/app/checkout/page.tsx with:
+  - ShippingSection component: 6 fields (Nome Completo, NIF, Morada, Cidade, Código Postal, Notas) — only shown when cart has physical products
+  - PaymentMethodCard component: uses official logo images instead of Lucide icons
+  - CardLogosRow component: shows Visa (white) + Mastercard (red) logos
+  - Dynamic step numbering: Step 1 (Shipping) only for physical, Steps shift accordingly
+  - Shipping address summary in order summary sidebar
+  - Digital items marked with "DIGITAL" badge in cart
+  - Shipping fee logic: free for digital-only, free above €50 for physical
+  - Smart logo color handling: MB WAY/Multibanco = PNG brand logos, PIX = teal SVG, Visa = white inverted, Mastercard = red SVG
+  - All 4 payment result states updated with official logos
+- Shipping data passed to backend via metadata fields (shipping_name, shipping_street, shipping_city, shipping_postal, shipping_nif, shipping_notes)
+- Backend route already handled metadata passthrough correctly
+
+Stage Summary:
+- Checkout page now shows shipping address form for physical products
+- All 4 payment methods use official brand logos (MB WAY PNG, Multibanco PNG, PIX teal SVG, Visa white SVG, Mastercard red SVG)
+- CartItem type extended with isDigital/imageUrl for future digital product cart support
+- Browser-verified: all logos render correctly, shipping fields present, payment switching works
+- ESLint: clean, no errors

@@ -11,6 +11,8 @@ export interface CartItem {
   slug: string;
   priceEur: number;
   image: string;
+  imageUrl?: string;
+  isDigital?: boolean;
   quantity: number;
 }
 
@@ -91,6 +93,7 @@ export const useCartStore = create<CartState>()(
     {
       name: "ultrapixel-cart",
       partialize: (state) => ({ items: state.items }),
+      version: 1,
     }
   )
 );

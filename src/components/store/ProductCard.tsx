@@ -31,6 +31,8 @@ export default function ProductCard({
       slug: product.slug,
       priceEur: product.priceEur,
       image: product.image,
+      imageUrl: product.imageUrl,
+      isDigital: false,
     });
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1500);

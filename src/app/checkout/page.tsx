@@ -21,8 +21,10 @@ import {
   Clock,
   X,
   AlertCircle,
-  ChevronRight,
   Lock,
+  MapPin,
+  Package,
+  FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,6 +37,15 @@ import { useCartStore, type CartItem } from "@/store/cart";
 // ──────────────────────────────────────────────
 
 type PaymentMethod = "mb_way" | "multibanco" | "card" | "pix";
+
+interface ShippingAddress {
+  fullName: string;
+  street: string;
+  city: string;
+  postalCode: string;
+  nif: string;
+  notes: string;
+}
 
 interface PaymentResult {
   success: boolean;
@@ -61,14 +72,17 @@ interface CardIntent {
 }
 
 // ──────────────────────────────────────────────
-// Payment Method Config
+// Payment Method Config — with official logos
 // ──────────────────────────────────────────────
 
 const paymentMethods: {
   id: PaymentMethod;
   label: string;
   subtitle: string;
-  icon: React.ReactNode;
+  logoSrc: string;
+  logoAlt: string;
+  logoWidth: number;
+  logoHeight: number;
   color: string;
   activeColor: string;
   fields: ("phone" | "email")[];
@@ -78,7 +92,10 @@ const paymentMethods: {
     id: "mb_way",
     label: "MB WAY",
     subtitle: "Pagamento instantâneo por telemóvel",
-    icon: <Smartphone className="w-5 h-5" />,
+    logoSrc: "/images/payments/logo_mbway.png",
+    logoAlt: "MB WAY",
+    logoWidth: 80,
+    logoHeight: 32,
     color: "text-red-400",
     activeColor: "border-red-500/40 bg-red-500/[0.06]",
     fields: ["phone"],
@@ -88,7 +105,10 @@ const paymentMethods: {
     id: "multibanco",
     label: "Multibanco",
     subtitle: "Pagamento ATM em qualquer multibanco",
-    icon: <Building2 className="w-5 h-5" />,
+    logoSrc: "/images/payments/logo_multibanco.png",
+    logoAlt: "Multibanco",
+    logoWidth: 100,
+    logoHeight: 32,
     color: "text-blue-400",
     activeColor: "border-blue-500/40 bg-blue-500/[0.06]",
     fields: ["email"],
@@ -98,7 +118,10 @@ const paymentMethods: {
     id: "card",
     label: "Cartão",
     subtitle: "Visa, Mastercard, Maestro",
-    icon: <CreditCard className="w-5 h-5" />,
+    logoSrc: "/images/payments/visa.svg",
+    logoAlt: "Visa",
+    logoWidth: 60,
+    logoHeight: 20,
     color: "text-purple-400",
     activeColor: "border-purple-500/40 bg-purple-500/[0.06]",
     fields: ["email"],
@@ -108,7 +131,10 @@ const paymentMethods: {
     id: "pix",
     label: "PIX",
     subtitle: "Pagamento instantâneo (Brasil)",
-    icon: <QrCode className="w-5 h-5" />,
+    logoSrc: "/images/payments/pix.svg",
+    logoAlt: "PIX",
+    logoWidth: 48,
+    logoHeight: 48,
     color: "text-green-400",
     activeColor: "border-green-500/40 bg-green-500/[0.06]",
     fields: ["email"],
@@ -150,6 +176,234 @@ function formatBrl(cents: number): string {
 const EUR_TO_BRL = 6.2;
 
 // ──────────────────────────────────────────────
+// Shipping Address Section
+// ──────────────────────────────────────────────
+
+function ShippingSection({ shipping, onChange }: {
+  shipping: ShippingAddress;
+  onChange: (field: keyof ShippingAddress, value: string) => void;
+}) {
+  return (
+    <section className="glass rounded-2xl p-5 md:p-6 border border-white/[0.06]">
+      <h2 className="text-sm font-semibold text-white mb-1 flex items-center gap-2">
+        <span className="w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-[10px] font-mono text-cyan-400">
+          1
+        </span>
+        Dados de Entrega
+      </h2>
+      <p className="text-[11px] text-zinc-500 mb-5 ml-8">
+        Preencha o endereço para receber a sua encomenda.
+      </p>
+
+      <div className="space-y-4">
+        {/* Row: Nome + NIF */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="ship-name" className="text-zinc-400 text-xs">
+              Nome Completo <span className="text-red-400">*</span>
+            </Label>
+            <div className="relative">
+              <Package className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
+              <Input
+                id="ship-name"
+                type="text"
+                placeholder="João Silva"
+                required
+                value={shipping.fullName}
+                onChange={(e) => onChange("fullName", e.target.value)}
+                className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-zinc-600 focus-visible:border-cyan-500/50 focus-visible:ring-cyan-500/20 h-12 pl-10"
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="ship-nif" className="text-zinc-400 text-xs">
+              NIF <span className="text-zinc-600">(opcional)</span>
+            </Label>
+            <div className="relative">
+              <FileText className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
+              <Input
+                id="ship-nif"
+                type="text"
+                placeholder="123456789"
+                value={shipping.nif}
+                onChange={(e) => onChange("nif", e.target.value.replace(/\D/g, "").slice(0, 9))}
+                className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-zinc-600 focus-visible:border-cyan-500/50 focus-visible:ring-cyan-500/20 h-12 pl-10"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Morada */}
+        <div className="space-y-2">
+          <Label htmlFor="ship-street" className="text-zinc-400 text-xs">
+            Morada <span className="text-red-400">*</span>
+          </Label>
+          <div className="relative">
+            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
+            <Input
+              id="ship-street"
+              type="text"
+              placeholder="Rua Augusta, Nº 42, 3º Esq."
+              required
+              value={shipping.street}
+              onChange={(e) => onChange("street", e.target.value)}
+              className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-zinc-600 focus-visible:border-cyan-500/50 focus-visible:ring-cyan-500/20 h-12 pl-10"
+            />
+          </div>
+        </div>
+
+        {/* Row: Cidade + Código Postal */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="ship-city" className="text-zinc-400 text-xs">
+              Cidade <span className="text-red-400">*</span>
+            </Label>
+            <Input
+              id="ship-city"
+              type="text"
+              placeholder="Lisboa"
+              required
+              value={shipping.city}
+              onChange={(e) => onChange("city", e.target.value)}
+              className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-zinc-600 focus-visible:border-cyan-500/50 focus-visible:ring-cyan-500/20 h-12"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="ship-postal" className="text-zinc-400 text-xs">
+              Código Postal <span className="text-red-400">*</span>
+            </Label>
+            <Input
+              id="ship-postal"
+              type="text"
+              placeholder="1000-001"
+              required
+              value={shipping.postalCode}
+              onChange={(e) => onChange("postalCode", e.target.value)}
+              className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-zinc-600 focus-visible:border-cyan-500/50 focus-visible:ring-cyan-500/20 h-12"
+            />
+          </div>
+        </div>
+
+        {/* Notas */}
+        <div className="space-y-2">
+          <Label htmlFor="ship-notes" className="text-zinc-400 text-xs">
+            Notas para a entrega <span className="text-zinc-600">(opcional)</span>
+          </Label>
+          <Input
+            id="ship-notes"
+            type="text"
+            placeholder="Portaria 12, tocar 2x..."
+            value={shipping.notes}
+            onChange={(e) => onChange("notes", e.target.value)}
+            className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-zinc-600 focus-visible:border-cyan-500/50 focus-visible:ring-cyan-500/20 h-12"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ──────────────────────────────────────────────
+// Payment Method Selector — with official logos
+// ──────────────────────────────────────────────
+
+function PaymentMethodCard({
+  method,
+  isActive,
+  onSelect,
+}: {
+  method: (typeof paymentMethods)[number];
+  isActive: boolean;
+  onSelect: () => void;
+}) {
+  const isPng = method.logoSrc.endsWith(".png");
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className={`
+        flex items-center gap-3 p-4 rounded-xl border text-left transition-all duration-200
+        min-h-[44px]
+        ${
+          isActive
+            ? `${method.activeColor} border-opacity-100`
+            : "border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.12]"
+        }
+      `}
+      aria-pressed={isActive}
+    >
+      {/* Logo container */}
+      <div
+        className={`w-14 h-10 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden ${
+          isActive ? "bg-white/10" : "bg-white/[0.04]"
+        }`}
+      >
+        {isPng ? (
+          <Image
+            src={method.logoSrc}
+            alt={method.logoAlt}
+            width={method.logoWidth}
+            height={method.logoHeight}
+            className="object-contain"
+            unoptimized
+          />
+        ) : (
+          <Image
+            src={method.logoSrc}
+            alt={method.logoAlt}
+            width={method.logoWidth}
+            height={method.logoHeight}
+            className={`object-contain ${
+              method.id === 'card'
+                ? 'brightness-0 invert opacity-80'
+                : method.id === 'pix'
+                  ? 'opacity-90'
+                  : 'brightness-0 invert opacity-80'
+            }`}
+          />
+        )}
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className={`text-sm font-semibold ${isActive ? "text-white" : "text-zinc-300"}`}>
+          {method.label}
+        </p>
+        <p className="text-[11px] text-zinc-500 truncate">{method.subtitle}</p>
+      </div>
+      {isActive && (
+        <CheckCircle2 className={`w-5 h-5 ${method.color} flex-shrink-0`} />
+      )}
+    </button>
+  );
+}
+
+// ──────────────────────────────────────────────
+// Card payment extra logos row
+// ──────────────────────────────────────────────
+
+function CardLogosRow() {
+  return (
+    <div className="flex items-center gap-2 mt-2">
+      <span className="text-[10px] text-zinc-500 mr-1">Aceites:</span>
+      <Image
+        src="/images/payments/visa.svg"
+        alt="Visa"
+        width={36}
+        height={12}
+        className="brightness-0 invert opacity-50"
+      />
+      <Image
+        src="/images/payments/mastercard.svg"
+        alt="Mastercard"
+        width={36}
+        height={12}
+        className="opacity-50"
+      />
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────────
 // Main Checkout Page
 // ──────────────────────────────────────────────
 
@@ -163,19 +417,40 @@ export default function CheckoutPage() {
     clearCart,
   } = useCartStore();
 
+  // ── Derived: physical vs digital ──
+  const hasPhysicalItems = items.some((i) => !i.isDigital);
+
   // ── State ──
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>("mb_way");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<PaymentResult | null>(null);
   const [copied, setCopied] = useState(false);
   const cardMountRef = useRef<HTMLDivElement>(null);
   const hasMountedCard = useRef(false);
 
+  // ── Shipping State ──
+  const [shipping, setShipping] = useState<ShippingAddress>({
+    fullName: "",
+    street: "",
+    city: "",
+    postalCode: "",
+    nif: "",
+    notes: "",
+  });
+
+  const handleShippingChange = useCallback((field: keyof ShippingAddress, value: string) => {
+    setShipping((prev) => ({ ...prev, [field]: value }));
+  }, []);
+
+  // ── Totals ──
   const subtotalCents = Math.round(getSubtotal() * 100);
-  const shippingCents = subtotalCents >= 5000 ? 0 : 399; // free above €50
+  const shippingCents = hasPhysicalItems
+    ? subtotalCents >= 5000
+      ? 0
+      : 399 // free above €50 for physical
+    : 0; // digital = free
   const totalCents = subtotalCents + shippingCents;
   const isEmpty = items.length === 0;
 
@@ -188,7 +463,6 @@ export default function CheckoutPage() {
   // ── Redirect if cart is empty ──
   useEffect(() => {
     if (items.length === 0 && !result) {
-      // Small delay to avoid flash on first render
       const t = setTimeout(() => router.push("/"), 1500);
       return () => clearTimeout(t);
     }
@@ -206,7 +480,6 @@ export default function CheckoutPage() {
       const cardData = result.data as unknown as CardIntent;
       if (cardData.client_secret && cardMountRef.current) {
         hasMountedCard.current = true;
-        // Initialize the XPay SDK (assumed loaded via script tag)
         // @ts-expect-error XPay is loaded externally
         if (typeof XPay !== "undefined") {
           // @ts-expect-error XPay SDK initialization
@@ -217,10 +490,9 @@ export default function CheckoutPage() {
             locale: "pt",
           });
         } else {
-          // Fallback: show a placeholder iframe
           cardMountRef.current.innerHTML = `
             <div class="p-6 text-center text-zinc-400 text-sm border border-dashed border-white/10 rounded-xl">
-              <CreditCard class="w-8 h-8 mx-auto mb-2 text-purple-400" />
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 mx-auto mb-2 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
               <p>SDK XPay não carregado.</p>
               <p class="text-xs text-zinc-600 mt-1">client_secret: ${cardData.client_secret.substring(0, 20)}...</p>
             </div>
@@ -236,7 +508,27 @@ export default function CheckoutPage() {
       e.preventDefault();
       if (isEmpty || isProcessing) return;
 
-      // Validate required fields
+      // Validate shipping if physical items
+      if (hasPhysicalItems) {
+        if (!shipping.fullName.trim()) {
+          toast.error("Insira o nome completo para a entrega.");
+          return;
+        }
+        if (!shipping.street.trim()) {
+          toast.error("Insira a morada de entrega.");
+          return;
+        }
+        if (!shipping.city.trim()) {
+          toast.error("Insira a cidade.");
+          return;
+        }
+        if (!shipping.postalCode.trim()) {
+          toast.error("Insira o código postal.");
+          return;
+        }
+      }
+
+      // Validate payment fields
       if (selectedMethod === "mb_way" && !phone.trim()) {
         toast.error("Insira o número de telemóvel para MB WAY.");
         return;
@@ -254,23 +546,39 @@ export default function CheckoutPage() {
       hasMountedCard.current = false;
 
       try {
-        const payload = {
+        const payload: Record<string, unknown> = {
           amount: totalCents,
           currency: activeMethodConfig.currency,
           paymentMethod: selectedMethod,
           customer: {
-            ...(name.trim() ? { name: name.trim() } : {}),
-            ...(phone.trim() ? { phone: phone.trim() } : {}),
-            ...(email.trim() ? { email: email.trim() } : {}),
+            name: hasPhysicalItems ? shipping.fullName.trim() : undefined,
+            phone: phone.trim() || undefined,
+            email: email.trim() || undefined,
           },
           metadata: {
             store: "ultrapixel",
             items: items.map((i) => `${i.name} x${i.quantity}`).join(", "),
           },
-          ...(selectedMethod === "card"
-            ? { returnUrl: `${window.location.origin}/order/success` }
-            : {}),
         };
+
+        // Include shipping address in metadata if physical
+        if (hasPhysicalItems) {
+          (payload.metadata as Record<string, string>).shipping_name = shipping.fullName.trim();
+          (payload.metadata as Record<string, string>).shipping_street = shipping.street.trim();
+          (payload.metadata as Record<string, string>).shipping_city = shipping.city.trim();
+          (payload.metadata as Record<string, string>).shipping_postal = shipping.postalCode.trim();
+          if (shipping.nif.trim()) {
+            (payload.metadata as Record<string, string>).shipping_nif = shipping.nif.trim();
+          }
+          if (shipping.notes.trim()) {
+            (payload.metadata as Record<string, string>).shipping_notes = shipping.notes.trim();
+          }
+        }
+
+        // Card payment needs return URL
+        if (selectedMethod === "card") {
+          payload.returnUrl = `${window.location.origin}/order/success`;
+        }
 
         const res = await fetch("/api/checkout/xpayments", {
           method: "POST",
@@ -288,7 +596,6 @@ export default function CheckoutPage() {
 
         setResult(data);
 
-        // Handle success based on method
         if (selectedMethod === "mb_way") {
           toast.success("Notificação enviada! Confirme o pagamento na sua app MB WAY.", {
             duration: 8000,
@@ -297,7 +604,6 @@ export default function CheckoutPage() {
         } else if (selectedMethod === "multibanco" || selectedMethod === "pix") {
           clearCart();
         }
-        // Card: show the iframe, user completes on the SDK
       } catch (err) {
         console.error("Checkout error:", err);
         toast.error("Erro de ligação. Verifique a sua internet e tente novamente.");
@@ -311,11 +617,12 @@ export default function CheckoutPage() {
       selectedMethod,
       phone,
       email,
-      name,
       totalCents,
       activeMethodConfig.currency,
       items,
       clearCart,
+      hasPhysicalItems,
+      shipping,
     ]
   );
 
@@ -350,7 +657,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="min-h-screen bg-[#050505] text-white">
-      <div className="max-w-6xl mx-auto px-4 md:px-6 lg:px-8 py-6 md:py-10">
+      <div className="max-w-6xl mx-auto px-4 md:px-6 lg:px-8 py-6 md:py-10 pb-20">
         {/* ── Header ── */}
         <div className="flex items-center gap-3 mb-8">
           <Link
@@ -370,7 +677,7 @@ export default function CheckoutPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
           {/* ══════════════════════════════════════
-              LEFT: Payment Form
+              LEFT: Form
               ══════════════════════════════════════ */}
           <div className="lg:col-span-3 space-y-6">
             <AnimatePresence mode="wait">
@@ -384,90 +691,51 @@ export default function CheckoutPage() {
                   exit="exit"
                 >
                   <form onSubmit={handleSubmit} className="space-y-6">
-                    {/* ── Customer Info ── */}
-                    <section className="glass rounded-2xl p-5 md:p-6 border border-white/[0.06]">
-                      <h2 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-full bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-[10px] font-mono text-purple-400">
-                          1
-                        </span>
-                        Dados do Cliente
-                      </h2>
-                      <div className="space-y-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="checkout-name" className="text-zinc-400 text-xs">
-                            Nome completo <span className="text-zinc-600">(opcional)</span>
-                          </Label>
-                          <Input
-                            id="checkout-name"
-                            type="text"
-                            placeholder="O seu nome"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-zinc-600 focus-visible:border-purple-500/50 focus-visible:ring-purple-500/20 h-12"
-                          />
-                        </div>
-                      </div>
-                    </section>
+                    {/* ── Step 1: Shipping (physical products only) ── */}
+                    {hasPhysicalItems && (
+                      <ShippingSection shipping={shipping} onChange={handleShippingChange} />
+                    )}
 
-                    {/* ── Payment Method Selection ── */}
+                    {/* ── Step 2: Payment Method Selection (with official logos) ── */}
                     <section className="glass rounded-2xl p-5 md:p-6 border border-white/[0.06]">
-                      <h2 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-full bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-[10px] font-mono text-purple-400">
-                          2
+                      <h2 className="text-sm font-semibold text-white mb-1 flex items-center gap-2">
+                        <span className={`w-6 h-6 rounded-full ${hasPhysicalItems ? "bg-purple-500/20 border-purple-500/30 text-purple-400" : "bg-cyan-500/20 border-cyan-500/30 text-cyan-400"} border flex items-center justify-center text-[10px] font-mono`}>
+                          {hasPhysicalItems ? "2" : "1"}
                         </span>
                         Método de Pagamento
                       </h2>
+                      <p className="text-[11px] text-zinc-500 mb-4 ml-8">
+                        Selecione o método de pagamento preferido.
+                      </p>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {paymentMethods.map((method) => {
-                          const isActive = selectedMethod === method.id;
-                          return (
-                            <button
-                              key={method.id}
-                              type="button"
-                              onClick={() => {
-                                setSelectedMethod(method.id);
-                                setResult(null);
-                                hasMountedCard.current = false;
-                              }}
-                              className={`
-                                flex items-center gap-3 p-4 rounded-xl border text-left transition-all duration-200
-                                min-h-[44px]
-                                ${
-                                  isActive
-                                    ? `${method.activeColor} border-opacity-100`
-                                    : "border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/[0.12]"
-                                }
-                              `}
-                              aria-pressed={isActive}
-                            >
-                              <div
-                                className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                                  isActive ? "bg-white/10" : "bg-white/[0.04]"
-                                } ${method.color}`}
-                              >
-                                {method.icon}
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <p className={`text-sm font-semibold ${isActive ? "text-white" : "text-zinc-300"}`}>
-                                  {method.label}
-                                </p>
-                                <p className="text-[11px] text-zinc-500 truncate">{method.subtitle}</p>
-                              </div>
-                              {isActive && (
-                                <CheckCircle2 className={`w-5 h-5 ${method.color} flex-shrink-0`} />
-                              )}
-                            </button>
-                          );
-                        })}
+                        {paymentMethods.map((method) => (
+                          <PaymentMethodCard
+                            key={method.id}
+                            method={method}
+                            isActive={selectedMethod === method.id}
+                            onSelect={() => {
+                              setSelectedMethod(method.id);
+                              setResult(null);
+                              hasMountedCard.current = false;
+                            }}
+                          />
+                        ))}
                       </div>
+
+                      {/* Extra card logos */}
+                      {selectedMethod === "card" && (
+                        <div className="mt-3">
+                          <CardLogosRow />
+                        </div>
+                      )}
                     </section>
 
-                    {/* ── Method-specific Fields ── */}
+                    {/* ── Step 3: Method-specific Fields ── */}
                     <section className="glass rounded-2xl p-5 md:p-6 border border-white/[0.06]">
                       <h2 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-full bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-[10px] font-mono text-purple-400">
-                          3
+                        <span className={`w-6 h-6 rounded-full ${hasPhysicalItems ? "bg-pink-500/20 border-pink-500/30 text-pink-400" : "bg-purple-500/20 border-purple-500/30 text-purple-400"} border flex items-center justify-center text-[10px] font-mono`}>
+                          {hasPhysicalItems ? "3" : "2"}
                         </span>
                         Detalhes do Pagamento
                       </h2>
@@ -501,9 +769,19 @@ export default function CheckoutPage() {
                                   className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-zinc-600 focus-visible:border-red-500/50 focus-visible:ring-red-500/20 h-12 pl-14"
                                 />
                               </div>
-                              <p className="text-[11px] text-zinc-600">
-                                Vai receber uma notificação na sua app MB WAY para confirmar o pagamento.
-                              </p>
+                              <div className="flex items-center gap-2 mt-1">
+                                <Image
+                                  src="/images/payments/logo_mbway.png"
+                                  alt="MB WAY"
+                                  width={60}
+                                  height={24}
+                                  className="opacity-40"
+                                  unoptimized
+                                />
+                                <p className="text-[11px] text-zinc-600">
+                                  Vai receber uma notificação na sua app MB WAY para confirmar o pagamento.
+                                </p>
+                              </div>
                             </div>
                           )}
 
@@ -523,19 +801,54 @@ export default function CheckoutPage() {
                                 className="bg-white/[0.04] border-white/[0.08] text-white placeholder:text-zinc-600 focus-visible:border-purple-500/50 focus-visible:ring-purple-500/20 h-12"
                               />
                               {selectedMethod === "multibanco" && (
-                                <p className="text-[11px] text-zinc-600">
-                                  Vai receber os dados de pagamento (Entidade, Referência) após submeter.
-                                </p>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <Image
+                                    src="/images/payments/logo_multibanco.png"
+                                    alt="Multibanco"
+                                    width={70}
+                                    height={24}
+                                    className="opacity-40"
+                                    unoptimized
+                                  />
+                                  <p className="text-[11px] text-zinc-600">
+                                    Vai receber os dados de pagamento (Entidade, Referência) após submeter.
+                                  </p>
+                                </div>
                               )}
                               {selectedMethod === "card" && (
-                                <p className="text-[11px] text-zinc-600">
-                                  O formulário seguro do cartão será carregado após submeter.
-                                </p>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <Image
+                                    src="/images/payments/visa.svg"
+                                    alt="Visa"
+                                    width={36}
+                                    height={12}
+                                    className="opacity-40 brightness-0 invert"
+                                  />
+                                  <Image
+                                    src="/images/payments/mastercard.svg"
+                                    alt="Mastercard"
+                                    width={36}
+                                    height={12}
+                                    className="opacity-40"
+                                  />
+                                  <p className="text-[11px] text-zinc-600">
+                                    O formulário seguro do cartão será carregado após submeter.
+                                  </p>
+                                </div>
                               )}
                               {selectedMethod === "pix" && (
-                                <p className="text-[11px] text-zinc-600">
-                                  Vai receber o QR Code e código PIX após submeter.
-                                </p>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <Image
+                                    src="/images/payments/pix.svg"
+                                    alt="PIX"
+                                    width={24}
+                                    height={24}
+                                    className="opacity-40"
+                                  />
+                                  <p className="text-[11px] text-zinc-600">
+                                    Vai receber o QR Code e código PIX após submeter.
+                                  </p>
+                                </div>
                               )}
                             </div>
                           )}
@@ -606,7 +919,14 @@ export default function CheckoutPage() {
                 >
                   <div className="glass rounded-2xl p-6 md:p-8 border border-red-500/20 text-center">
                     <div className="w-20 h-20 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-6">
-                      <Smartphone className="w-10 h-10 text-red-400 animate-pulse" />
+                      <Image
+                        src="/images/payments/logo_mbway.png"
+                        alt="MB WAY"
+                        width={48}
+                        height={48}
+                        className="object-contain animate-pulse"
+                        unoptimized
+                      />
                     </div>
                     <h2 className="text-xl font-bold text-white mb-2">
                       Notificação MB WAY Enviada
@@ -662,8 +982,15 @@ export default function CheckoutPage() {
                 >
                   <div className="glass rounded-2xl p-6 md:p-8 border border-blue-500/20">
                     <div className="text-center mb-6">
-                      <div className="w-16 h-16 rounded-full bg-blue-500/10 flex items-center justify-center mx-auto mb-4">
-                        <Building2 className="w-8 h-8 text-blue-400" />
+                      <div className="w-20 h-20 rounded-full bg-blue-500/10 flex items-center justify-center mx-auto mb-4">
+                        <Image
+                          src="/images/payments/logo_multibanco.png"
+                          alt="Multibanco"
+                          width={64}
+                          height={64}
+                          className="object-contain"
+                          unoptimized
+                        />
                       </div>
                       <h2 className="text-xl font-bold text-white mb-1">
                         Dados para Pagamento Multibanco
@@ -751,8 +1078,21 @@ export default function CheckoutPage() {
                 >
                   <div className="glass rounded-2xl p-6 md:p-8 border border-purple-500/20">
                     <div className="text-center mb-6">
-                      <div className="w-16 h-16 rounded-full bg-purple-500/10 flex items-center justify-center mx-auto mb-4">
-                        <CreditCard className="w-8 h-8 text-purple-400" />
+                      <div className="flex items-center justify-center gap-3 mb-4">
+                        <Image
+                          src="/images/payments/visa.svg"
+                          alt="Visa"
+                          width={48}
+                          height={16}
+                          className="brightness-0 invert"
+                        />
+                        <Image
+                          src="/images/payments/mastercard.svg"
+                          alt="Mastercard"
+                          width={48}
+                          height={16}
+                          className="opacity-80"
+                        />
                       </div>
                       <h2 className="text-xl font-bold text-white mb-1">
                         Pagamento com Cartão
@@ -806,7 +1146,13 @@ export default function CheckoutPage() {
                   <div className="glass rounded-2xl p-6 md:p-8 border border-green-500/20">
                     <div className="text-center mb-6">
                       <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto mb-4">
-                        <QrCode className="w-8 h-8 text-green-400" />
+                        <Image
+                          src="/images/payments/pix.svg"
+                          alt="PIX"
+                          width={40}
+                          height={40}
+                          className="opacity-90"
+                        />
                       </div>
                       <h2 className="text-xl font-bold text-white mb-1">
                         Pagamento via PIX
@@ -896,7 +1242,15 @@ export default function CheckoutPage() {
                   >
                     {/* Thumbnail */}
                     <div className="w-14 h-14 rounded-lg overflow-hidden bg-white/[0.04] flex-shrink-0 relative">
-                      {item.image.startsWith("http") || item.image.startsWith("/") ? (
+                      {item.imageUrl ? (
+                        <Image
+                          src={item.imageUrl}
+                          alt={item.name}
+                          fill
+                          className="object-cover"
+                          sizes="56px"
+                        />
+                      ) : item.image.startsWith("http") || item.image.startsWith("/") ? (
                         <Image
                           src={item.image}
                           alt={item.name}
@@ -915,6 +1269,11 @@ export default function CheckoutPage() {
                       <p className="text-xs text-zinc-500 mt-0.5">
                         {item.quantity}x {item.priceEur.toFixed(2)} EUR
                       </p>
+                      {item.isDigital && (
+                        <span className="inline-block text-[9px] font-mono text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-1.5 py-0.5 rounded mt-1">
+                          DIGITAL
+                        </span>
+                      )}
                     </div>
 
                     {/* Price + Remove */}
@@ -974,6 +1333,24 @@ export default function CheckoutPage() {
                 </div>
               )}
 
+              {/* Shipping address summary (when filled) */}
+              {hasPhysicalItems && shipping.fullName && !result && (
+                <>
+                  <div className="rounded-xl bg-cyan-500/[0.04] border border-cyan-500/15 p-3 mb-3">
+                    <div className="flex items-start gap-2">
+                      <Truck className="w-4 h-4 text-cyan-400 mt-0.5 flex-shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-xs text-white font-medium truncate">{shipping.fullName}</p>
+                        <p className="text-[11px] text-zinc-400 truncate">{shipping.street}</p>
+                        <p className="text-[11px] text-zinc-400 truncate">
+                          {shipping.postalCode} {shipping.city}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+
               {/* Totals */}
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
@@ -981,12 +1358,21 @@ export default function CheckoutPage() {
                   <span className="text-white">{formatEur(subtotalCents)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-zinc-400">Envio</span>
+                  <span className="text-zinc-400">
+                    Envio
+                    {!hasPhysicalItems && (
+                      <span className="text-[10px] text-cyan-400 ml-1">(digital)</span>
+                    )}
+                  </span>
                   <span className={shippingCents === 0 ? "text-green-400" : "text-white"}>
-                    {shippingCents === 0 ? "Grátis" : formatEur(shippingCents)}
+                    {shippingCents === 0
+                      ? hasPhysicalItems
+                        ? "Grátis"
+                        : "N/A"
+                      : formatEur(shippingCents)}
                   </span>
                 </div>
-                {shippingCents > 0 && (
+                {hasPhysicalItems && shippingCents > 0 && (
                   <p className="text-[10px] text-zinc-600">
                     Envio grátis em encomendas acima de 50,00 EUR
                   </p>
@@ -1013,10 +1399,12 @@ export default function CheckoutPage() {
                   <Shield className="w-4 h-4 text-green-400" />
                   <span>Pagamento 100% seguro</span>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-zinc-500">
-                  <Truck className="w-4 h-4 text-cyan-400" />
-                  <span>Entrega em 24-48h (Portugal Continental)</span>
-                </div>
+                {hasPhysicalItems && (
+                  <div className="flex items-center gap-2 text-xs text-zinc-500">
+                    <Truck className="w-4 h-4 text-cyan-400" />
+                    <span>Entrega em 24-48h (Portugal Continental)</span>
+                  </div>
+                )}
                 <div className="flex items-center gap-2 text-xs text-zinc-500">
                   <Clock className="w-4 h-4 text-purple-400" />
                   <span>Garantia de 3 anos em todos os produtos</span>
